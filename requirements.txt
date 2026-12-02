@@ -1,0 +1,14 @@
+# NOMEN — core dependencies (the dashboard runs with just these)
+fastapi>=0.110
+uvicorn>=0.29
+jinja2>=3.1
+httpx>=0.27
+sse-starlette>=2.0
+dnspython>=2.6
+phonenumbers>=8.13
+socksio>=1.0
+
+# Optional extras — install what you need:
+#   pip install playwright && playwright install chromium   # Tier 2 JS-rendered platforms
+#   pip install python-whois                                # richer domain WHOIS (code degrades without it)
+#   pip install customtkinter winshell pillow               # Windows desktop launcher only

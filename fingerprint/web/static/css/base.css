@@ -1,0 +1,620 @@
+/* ============================================================
+   Fingerprint Dashboard — base styles
+   ============================================================ */
+
+/* ---------- Custom properties ---------- */
+:root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --surface-2: #faf9f7;
+    --border: #e6e3dd;
+    --border-strong: #d3cfc6;
+    --text: #1c1c1a;
+    --text-muted: #6b675f;
+    --text-faint: #9a958b;
+    --accent: #1a6dff;
+    --accent-hover: #0f57c8;
+    --accent-soft: #eef2ff;
+    --found: #15803d;
+    --found-bg: #f0fdf4;
+    --miss: #9ca3af;
+    --miss-bg: #f9fafb;
+    --error: #dc2626;
+    --error-bg: #fef2f2;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 14px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    --font-mono: "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+    --max-width: 1200px;
+    --max-relax: 720px;
+    --topnav-bg: rgba(246, 245, 242, 0.85);
+}
+
+/* ---------- Dark theme override (toggle via .dark class) ---------- */
+html.dark,
+.dark,
+.dark body,
+body.dark {
+    color-scheme: dark;
+    --bg: #0f0e11;
+    --surface: #16151a;
+    --surface-2: #1c1b22;
+    --border: #2a2a32;
+    --border-strong: #3a3a46;
+    --text: #eae8e0;
+    --text-muted: #96928e;
+    --text-faint: #6e6a62;
+    --accent: #5b8dff;
+    --accent-hover: #7ba4ff;
+    --accent-soft: #1a2d4d;
+    --shadow-md: 0 4px 14px rgba(0,0,0,0.35);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.45);
+    --topnav-bg: rgba(22, 21, 26, 0.85);
+}
+
+/* Global scrollbar rules */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+html.dark *,
+body.dark *,
+.dark * {
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.35);
+}
+
+html.dark ::-webkit-scrollbar-thumb,
+body.dark ::-webkit-scrollbar-thumb,
+.dark ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover,
+body.dark ::-webkit-scrollbar-thumb:hover,
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.32);
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+.dark .search-hero-inner,
+.dark .results-card,
+.dark .security-card,
+.dark .cap-card,
+.dark .step-card,
+.dark .platform-sidebar,
+.dark .stream-panel,
+.dark .history-wrap,
+.dark .preview-card,
+.dark .empty-state,
+.dark .loading-state,
+.dark .error-state {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.dark .search-hero-title {
+    color: var(--text);
+}
+
+.dark .search-hero-sub {
+    color: var(--text-muted);
+}
+
+.dark .card-banner-placeholder {
+    background: linear-gradient(135deg, #1c1b22 0%, #0f0e11 100%);
+}
+
+.dark .empty-icon svg {
+    filter: brightness(0.9);
+}
+
+/* ---------- Reset ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+}
+
+input,
+button {
+    font: inherit;
+}
+
+/* ---------- Top nav ---------- */
+.topnav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    background: var(--topnav-bg, var(--surface));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.topnav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-6);
+    width: 100%;
+}
+
+.nav-left,
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.dark .topnav,
+html.dark .topnav,
+body.dark .topnav {
+    background: #121215 !important;
+    background: rgba(18, 18, 21, 0.85) !important;
+    border-bottom-color: var(--border) !important;
+}
+
+.dark .brand,
+.dark .brand-text,
+body.dark .brand,
+body.dark .brand-text {
+    color: var(--text) !important;
+}
+
+.dark .nav-link,
+body.dark .nav-link {
+    color: var(--text-muted) !important;
+}
+
+.dark .nav-link:hover,
+.dark .nav-link.active,
+body.dark .nav-link:hover,
+body.dark .nav-link.active {
+    color: var(--text) !important;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+}
+
+.brand-icon {
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+.nav-link {
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text);
+    background: rgba(0,0,0,0.04);
+}
+
+.nav-link.active {
+    color: var(--text);
+}
+
+/* ---------- Main content ---------- */
+.main-content {
+    flex: 1;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: var(--space-10) var(--space-6);
+    width: 100%;
+}
+
+/* ---------- Footer ---------- */
+.footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    margin-top: var(--space-16);
+}
+
+.footer-inner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-6);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-6);
+    flex-wrap: wrap;
+}
+
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.brand-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.brand-icon-sm {
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+.footer-tag {
+    color: var(--text-faint);
+    font-size: 13px;
+}
+
+.footer-links {
+    display: flex;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+}
+
+.footer-links a {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.footer-links a:hover {
+    color: var(--text);
+}
+
+/* ---------- Section heading ---------- */
+.section-heading {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: var(--space-2);
+}
+
+.section-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: var(--space-6);
+    max-width: 60ch;
+}
+
+/* ============================================================
+   Step cards (how it works / capabilities)
+   ============================================================ */
+
+.step-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-5);
+    margin-top: var(--space-6);
+}
+
+.step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 24px;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.25s ease,
+                border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.step-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent);
+}
+
+.dark .step-card {
+    background: linear-gradient(180deg, rgba(26, 25, 32, 0.8) 0%, rgba(18, 17, 22, 0.8) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.dark .step-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(91, 141, 255, 0.35);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 20px rgba(91, 141, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(26, 109, 255, 0.25);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: var(--space-4);
+}
+
+.dark .step-number {
+    background: linear-gradient(135deg, rgba(91, 141, 255, 0.22) 0%, rgba(91, 141, 255, 0.06) 100%);
+    border-color: rgba(91, 141, 255, 0.32);
+    color: #7ba4ff;
+    box-shadow: 0 2px 10px rgba(91, 141, 255, 0.18);
+}
+
+.step-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: var(--space-2);
+    letter-spacing: -0.01em;
+}
+
+.step-card p {
+    color: var(--text-muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+
+/* ============================================================
+   Capabilities cards
+   ============================================================ */
+
+.capabilities-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+}
+
+.cap-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.25s ease,
+                border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.cap-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent);
+}
+
+.dark .cap-card {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.dark .cap-card:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(91, 141, 255, 0.35);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), 0 0 16px rgba(91, 141, 255, 0.1);
+}
+
+.cap-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(26, 109, 255, 0.2);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-3);
+    font-size: 18px;
+}
+
+.dark .cap-icon {
+    background: linear-gradient(135deg, rgba(91, 141, 255, 0.2) 0%, rgba(91, 141, 255, 0.05) 100%);
+    border-color: rgba(91, 141, 255, 0.28);
+    color: #7ba4ff;
+    box-shadow: 0 2px 8px rgba(91, 141, 255, 0.15);
+}
+
+.cap-card h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: var(--space-1);
+    letter-spacing: -0.01em;
+}
+
+.cap-card p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+/* ============================================================
+   Security section
+   ============================================================ */
+
+.security-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+}
+
+.security-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.25s ease,
+                border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.security-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--found);
+}
+
+.dark .security-card {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.dark .security-card:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(74, 222, 128, 0.35);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), 0 0 16px rgba(74, 222, 128, 0.1);
+}
+
+.security-card .sec-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #f0fdf4;
+    border: 1px solid rgba(21, 128, 61, 0.2);
+    color: var(--found);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-3);
+}
+
+.dark .security-card .sec-icon {
+    background: linear-gradient(135deg, rgba(74, 222, 128, 0.2) 0%, rgba(74, 222, 128, 0.05) 100%);
+    border-color: rgba(74, 222, 128, 0.28);
+    color: #4ade80;
+    box-shadow: 0 2px 8px rgba(74, 222, 128, 0.15);
+}
+
+.security-card h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: var(--space-1);
+    letter-spacing: -0.01em;
+}
+
+.security-card p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+/* hide sections on small screens */
+@media (max-width: 900px) {
+    .step-grid,
+    .capabilities-grid,
+    .security-grid {
+        grid-template-columns: 1fr;
+    }
+    .main-content {
+        padding: var(--space-6) var(--space-4);
+    }
+    .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-4);
+    }
+}

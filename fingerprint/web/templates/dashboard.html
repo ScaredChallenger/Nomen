@@ -1,0 +1,923 @@
+{% extends "base.html" %}
+
+{% block title %}NOMEN — Identity Intelligence{% endblock %}
+
+{% block body_class %}page-dashboard{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/panes.css') }}?v=1">
+{% endblock %}
+
+{% block content %}
+
+<section class="nm-pane is-active" data-pane="social">
+
+<!-- HERO -->
+<section class="nm-hero">
+    <div class="nm-eyebrow"><span class="dot"></span>Nomen · identity intelligence</div>
+    <h1 class="nm-headline">Every alias.<br><em>One query.</em></h1>
+    <p class="nm-sub">
+        Drop a <code>username</code>, <code>email</code>, or <code>phone</code>. Nomen hits 43+ public
+        platforms in parallel and returns one ranked dossier — presence, gaps, and the footprint
+        you can't see from a single site.
+    </p>
+    <div class="nm-chips">
+        <span class="nm-chip"><b>43</b> platforms</span>
+        <span class="nm-chip"><b>Parallel</b> probes</span>
+        <span class="nm-chip"><b>~9s</b> median sweep</span>
+        <span class="nm-chip"><b>Unlimited</b> searches</span>
+        <span class="nm-chip"><b>MIT</b> open source</span>
+    </div>
+</section>
+
+<!-- SEARCH CONTAINER (Centered SaaS Layout matching Picture 2) -->
+<section class="search-section-saas">
+    <div class="search-container-saas">
+        <!-- Centered search type pill tabs -->
+        <div class="search-tabs-pill" role="tablist" aria-label="Search type">
+            <button class="tab-pill active" role="tab" aria-selected="true" data-tab="username" id="tab-username">
+                <svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                </svg>
+                <span>Username</span>
+            </button>
+            <button class="tab-pill" role="tab" aria-selected="false" data-tab="email" id="tab-email">
+                <svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true">
+                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+                </svg>
+                <span>Email</span>
+            </button>
+            <button class="tab-pill" role="tab" aria-selected="false" data-tab="phone" id="tab-phone">
+                <svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true">
+                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                </svg>
+                <span>Phone</span>
+            </button>
+        </div>
+
+        <!-- Search input box with icon, input, and blue search button -->
+        <div class="search-input-box-saas">
+            <svg class="search-glass-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="9" r="6"/>
+                <path d="M14 14l4 4"/>
+            </svg>
+            <input id="search-input" class="search-input-saas" type="text" placeholder="Enter a username..."
+                   autocomplete="off" spellcheck="false" aria-label="Search term" autofocus>
+            <div class="search-actions-right">
+                <span class="search-key-badge" title="Press Enter to search">⌘K</span>
+                <button id="bundle-btn" class="nm-btn nm-btn-ghost" type="button" title="Download evidence bundle" style="margin-right:6px">Bundle</button>
+                <button id="search-btn" class="search-btn-saas" type="button">
+                    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 10h10M11 6l4 4-4 4"/>
+                    </svg>
+                    <span>Search</span>
+                    <span class="search-btn-num">1</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Search stats & timeline row (Picture 2) -->
+        <div class="search-stats-row-saas" id="results-stats-bar" style="display:none">
+            <div class="stats-left" id="results-summary">
+                <span id="stats-profiles-found">0 profiles found</span> · <span id="stats-duration">0.0s</span>
+            </div>
+            <div class="stats-right" id="results-timeline">
+                No public date signals
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- RESULTS WORKSPACE -->
+<section class="results-workspace-saas" id="results-section" aria-labelledby="results-toolbar">
+    <!-- TOOLBAR (Matching Picture 2) -->
+    <div class="results-toolbar-saas" id="results-toolbar" style="display:none">
+        <div class="toolbar-left">
+            <div class="quick-filter-box-saas">
+                <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+                </svg>
+                <input type="text" id="quick-filter-input" placeholder="Filter results..." autocomplete="off" aria-label="Filter results">
+                <button type="button" id="quick-filter-clear" class="quick-filter-clear" style="display:none" title="Clear filter">✕</button>
+            </div>
+            <div class="filter-btn-wrap">
+                <button class="filter-badge-btn" id="filter-toggle-btn" type="button" aria-label="Toggle platform filters">
+                    <svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>Filters</span>
+                    <span class="filter-badge-count" id="filter-badge">0 found</span>
+                </button>
+                <!-- Flyout platforms menu -->
+                <div class="platform-flyout" id="platform-flyout" style="display:none">
+                    <div class="flyout-header">
+                        <span class="flyout-title">Filter platforms</span>
+                        <button id="clear-filters" class="flyout-clear-btn" type="button">Select all</button>
+                    </div>
+                    <ul class="platform-list" id="platform-list">
+                        <li class="platform-empty">No platforms checked yet.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="toolbar-right">
+            <!-- Sort dropdown -->
+            <div class="dropdown-wrap" id="sort-wrap">
+                <button class="tool-icon-btn" id="sort-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Sort results">
+                    <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true">
+                        <path d="M5 4a1 1 0 00-2 0v7.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L5 11.586V4zM15 16a1 1 0 002 0V8.414l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L15 8.414V16z"/>
+                    </svg>
+                    <span id="sort-label">Sort</span>
+                </button>
+                <div class="dropdown-menu" id="sort-menu" style="display:none">
+                    <button class="dropdown-item active" data-sort="default" type="button">Default Order</button>
+                    <button class="dropdown-item" data-sort="platform" type="button">Platform (A-Z)</button>
+                    <button class="dropdown-item" data-sort="name" type="button">Name (A-Z)</button>
+                    <button class="dropdown-item" data-sort="followers" type="button">Followers (High to Low)</button>
+                </div>
+            </div>
+
+            <!-- View toggles (Cards / Table) -->
+            <div class="view-pill-group">
+                <button class="view-pill-btn active" data-view="cards" id="view-cards" type="button" title="Cards view" aria-pressed="true">
+                    <svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true">
+                        <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                    <span>Cards</span>
+                </button>
+                <button class="view-pill-btn" data-view="table" id="view-table" type="button" title="Table view" aria-pressed="false">
+                    <svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>Table</span>
+                </button>
+            </div>
+
+            <!-- Export dropdown -->
+            <div class="dropdown-wrap" id="export-wrap">
+                <button class="tool-icon-btn" id="export-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Export findings">
+                    <svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>Export</span>
+                    <span class="dropdown-caret">▾</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-right" id="export-menu" style="display:none">
+                    <button class="dropdown-item" id="export-json-btn" type="button">Export as JSON</button>
+                    <button class="dropdown-item" id="export-csv-btn" type="button">Export as CSV</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3-COLUMN OVERVIEW WIDGETS (Matching Picture 2) -->
+    <div class="overview-3col-grid" id="overview-widgets" style="display:none">
+        <!-- COLUMN 1: Profile pictures & Emails -->
+        <div class="overview-col">
+            <div class="overview-box" id="widget-avatars">
+                <div class="overview-box-header">
+                    <span class="overview-box-title" id="widget-avatars-title">Profile pictures (0)</span>
+                    <button class="overview-box-expand" id="avatars-expand-btn" type="button">Expand ↗</button>
+                </div>
+                <div class="overview-avatars-strip" id="widget-avatars-content"></div>
+            </div>
+
+            <div class="overview-box" id="widget-emails">
+                <div class="overview-box-header">
+                    <span class="overview-box-title" id="widget-emails-title">Emails (0)</span>
+                </div>
+                <div class="overview-tags-strip" id="widget-emails-content"></div>
+            </div>
+        </div>
+
+        <!-- COLUMN 2: Banners & Locations -->
+        <div class="overview-col">
+            <div class="overview-box" id="widget-banners">
+                <div class="overview-box-header">
+                    <span class="overview-box-title" id="widget-banners-title">Banners (0)</span>
+                    <button class="overview-box-expand" id="banners-expand-btn" type="button">Expand ↗</button>
+                </div>
+                <div class="overview-banners-strip" id="widget-banners-content"></div>
+            </div>
+
+            <div class="overview-box" id="widget-locations">
+                <div class="overview-box-header">
+                    <span class="overview-box-title" id="widget-locations-title">Locations (0)</span>
+                    <button class="overview-box-expand" id="locations-expand-btn" type="button">Expand ↗</button>
+                </div>
+                <div class="overview-tags-strip" id="widget-locations-content"></div>
+            </div>
+        </div>
+
+        <!-- COLUMN 3: Usernames & Names -->
+        <div class="overview-col">
+            <div class="overview-box" id="widget-usernames">
+                <div class="overview-box-header">
+                    <span class="overview-box-title" id="widget-usernames-title">Usernames (0)</span>
+                </div>
+                <div class="overview-tags-strip" id="widget-usernames-content"></div>
+            </div>
+
+            <div class="overview-box" id="widget-names">
+                <div class="overview-box-header">
+                    <span class="overview-box-title" id="widget-names-title">Names (0)</span>
+                    <button class="overview-box-expand" id="names-expand-btn" type="button">Expand ↗</button>
+                </div>
+                <div class="overview-tags-strip" id="widget-names-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STREAM STATUS PANEL -->
+    <div class="stream-panel-saas" id="stream-panel" style="display:none">
+        <div class="stream-header">
+            <span class="stream-label">Checking platforms in real time</span>
+            <span class="stream-count" id="stream-count">0 found</span>
+        </div>
+        <ul class="stream-list" id="stream-list"></ul>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state-saas" id="empty-state">
+        <div class="empty-icon-saas">
+            <svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+                <circle cx="28" cy="28" r="18" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M42 42 L56 56" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="28" cy="28" r="5" fill="currentColor" opacity="0.3"/>
+            </svg>
+        </div>
+        <h3 class="empty-title">Search across {{ total_count }} platforms</h3>
+        <p class="empty-sub">Enter a username, email, or phone number above. Results stream in as each platform responds.</p>
+        <div class="empty-examples-saas">
+            <span class="empty-label">Quick search:</span>
+            <button class="example-chip-saas" type="button" data-query="octocat">octocat</button>
+            <button class="example-chip-saas" type="button" data-query="sundown">sundown</button>
+            <button class="example-chip-saas" type="button" data-query="nightowl">nightowl</button>
+            <button class="example-chip-saas" type="button" data-query="mira.dev">mira.dev</button>
+        </div>
+    </div>
+
+    <!-- LOADING STATE -->
+    <div class="loading-state-saas" id="loading-state" style="display:none">
+        <div class="spinner-saas" aria-hidden="true"></div>
+        <p class="loading-text">Searching across {{ tier1_count }} platforms in parallel…</p>
+    </div>
+
+    <!-- ERROR STATE -->
+    <div class="error-state-saas" id="error-state" style="display:none">
+        <div class="error-icon">
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 8 V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="12" cy="16.5" r="0.8" fill="currentColor"/>
+            </svg>
+        </div>
+        <h3 class="error-title">Search failed</h3>
+        <p class="error-msg" id="error-msg">Something went wrong.</p>
+        <button id="retry-btn" class="btn-secondary" type="button">Try again</button>
+    </div>
+
+    <!-- 3-COLUMN RESULTS CARDS (Matching Picture 2) -->
+    <div class="results-cards-3col" id="results-cards" style="display:none"></div>
+
+    <!-- TABLE VIEW (Matching Picture 2 Table Toggle) -->
+    <div class="results-table-wrap" id="results-table-wrap" style="display:none">
+        <div class="table-scroll">
+            <table class="results-table" id="results-table">
+                <thead>
+                    <tr>
+                        <th class="col-platform" scope="col">Platform</th>
+                        <th class="col-name" scope="col">Name</th>
+                        <th class="col-handle" scope="col">Handle</th>
+                        <th class="col-followers" scope="col">Followers</th>
+                        <th class="col-location" scope="col">Location</th>
+                        <th class="col-joined" scope="col">Joined</th>
+                        <th class="col-active" scope="col">Active</th>
+                    </tr>
+                </thead>
+                <tbody id="results-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+
+<!-- HOW IT WORKS -->
+<section class="info-section">
+    <h2 class="section-heading">Three steps with zero setup</h2>
+    <p class="section-sub">Pick your lookup, watch results stream, then explore findings.</p>
+    <div class="step-grid">
+        <div class="step-card">
+            <span class="step-number">1</span>
+            <h3>Pick your lookup</h3>
+            <p>Username, email, or phone. Choose a search type and enter your query.</p>
+        </div>
+        <div class="step-card">
+            <span class="step-number">2</span>
+            <h3>Watch results stream</h3>
+            <p>Sources are checked in parallel. Hits appear the instant they're confirmed.</p>
+        </div>
+        <div class="step-card">
+            <span class="step-number">3</span>
+            <h3>Explore findings</h3>
+            <p>Dig into profiles, cross-reference identities, filter and sort results.</p>
+        </div>
+    </div>
+</section>
+
+<!-- CAPABILITIES -->
+<section class="info-section info-section-alt">
+    <h2 class="section-heading">One query checks every platform in parallel</h2>
+    <p class="section-sub">Full profiles, linked accounts, and a complete search history. Filter, sort, and explore your results.</p>
+    <div class="capabilities-grid">
+        <div class="cap-card">
+            <div class="cap-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="M2 12 L9 12 M16 12 L22 12 M12 2 L12 9 M12 16 L12 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h4>Real-time results</h4>
+            <p>Every platform checked independently. Results stream to your screen as they arrive.</p>
+        </div>
+        <div class="cap-card">
+            <div class="cap-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <path d="M12 3 L20 7 V17 L12 21 L4 17 V7 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M12 12 L20 7 M12 12 V21 M12 12 L4 7" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h4>Recursive discovery</h4>
+            <p>New usernames and emails trigger fresh searches across all platforms.</p>
+        </div>
+        <div class="cap-card">
+            <div class="cap-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="M8 12 L16 12 M12 8 L12 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h4>{{ total_count }}+ platforms</h4>
+            <p>Social, gaming, dev tools, forums — hit or miss, every platform reported.</p>
+        </div>
+        <div class="cap-card">
+            <div class="cap-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <rect x="3" y="4" width="5" height="6" rx="1" fill="currentColor"/>
+                    <rect x="10" y="4" width="5" height="6" rx="1" fill="currentColor"/>
+                    <rect x="3" y="12" width="5" height="6" rx="1" fill="currentColor"/>
+                    <rect x="10" y="12" width="5" height="6" rx="1" fill="currentColor"/>
+                </svg>
+            </div>
+            <h4>Table &amp; card views</h4>
+            <p>Full profiles with followers, bios, and locations. Browse in table or card layout.</p>
+        </div>
+    </div>
+</section>
+
+<!-- SECURITY -->
+<section class="info-section info-section-alt">
+    <h2 class="section-heading">Your searches stay protected</h2>
+    <p class="section-sub">Results are pulled from public sources and processed transiently rather than written to a database. The query and result count are saved to your history; the findings are returned to your browser without creating a stored archive.</p>
+    <div class="security-grid">
+        <div class="security-card">
+            <div class="sec-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 11 V7 C7 4.2 9.2 2 12 2 C14.8 2 17 4.2 17 7 V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <h4>Credentials protected at rest</h4>
+            <p>Passwords stored as bcrypt hashes. Session cookies as one-way digests. Every signed-in device can be revoked.</p>
+        </div>
+        <div class="security-card">
+            <div class="sec-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10 L11 14 L17 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            </div>
+            <h4>Public data only</h4>
+            <p>We only surface publicly available information. No hacking, no breaching, no unauthorized access.</p>
+        </div>
+        <div class="security-card">
+            <div class="sec-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6 H20 M4 12 H20 M4 18 H13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <h4>Full audit trail</h4>
+            <p>Every search logged to history. Built for accountability and internal oversight.</p>
+        </div>
+        <div class="security-card">
+            <div class="sec-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2 L3 7 V12 C3 17 8 21 12 22 C16 21 21 17 21 12 V7 L12 2 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12 L11 14 L15 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            </div>
+            <h4>Your data, your call</h4>
+            <p>We don't sell your personal information. Use the opt-out or removal request form to delete your data.</p>
+        </div>
+    </div>
+</section>
+
+<!-- SEARCH HISTORY -->
+{% if recent_searches %}
+<section class="info-section">
+    <h2 class="section-heading">Search history</h2>
+    <p class="section-sub">Recent queries and their result counts. Click a query to search it again.</p>
+    <div class="history-wrap">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th scope="col">Query</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Found</th>
+                    <th scope="col">Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in recent_searches %}
+                <tr>
+                    <td><button class="history-query-btn" type="button" data-query="{{ s.query }}">{{ s.query }}</button></td>
+                    <td><span class="badge badge-{{ s.query_type }}">{{ s.query_type }}</span></td>
+                    <td>{{ s.hits }} / {{ s.total }}</td>
+                    <td class="time-col">{{ s.started_at[:16].replace('T', ' ') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+
+</section>
+
+<!-- ================= PEOPLE SEARCH ================= -->
+<section class="nm-pane" data-pane="people">
+    <div class="nm-pane-head">
+        <h1>People <em>search</em></h1>
+        <p>A name is not an identifier, but it is the shape of one. Nomen derives the handle
+           forms people actually use — firstlast, first.last, f.last, lastfirst — and asks GitHub,
+           Reddit and Dev.to which of them resolve to a real account. No paid people-search
+           broker sits behind this: a miss means no account under those shapes, not that the
+           person is invisible.</p>
+    </div>
+
+    <div class="nm-form-card">
+        <div class="nm-form-grid">
+            <div class="nm-field">
+                <label for="people-first">First name <span class="req">*</span></label>
+                <input id="people-first" type="text" placeholder="Ada" autocomplete="off">
+            </div>
+            <div class="nm-field">
+                <label for="people-last">Last name <span class="req">*</span></label>
+                <input id="people-last" type="text" placeholder="Lovelace" autocomplete="off">
+            </div>
+            <div class="nm-field">
+                <label for="people-city">City</label>
+                <input id="people-city" type="text" placeholder="London" autocomplete="off">
+            </div>
+            <div class="nm-field">
+                <label for="people-state">State / region</label>
+                <input id="people-state" type="text" placeholder="—" autocomplete="off">
+            </div>
+            <div class="nm-field">
+                <label for="people-zip">ZIP / postcode</label>
+                <input id="people-zip" type="text" placeholder="—" autocomplete="off">
+            </div>
+        </div>
+        <div class="nm-form-actions">
+            <button id="people-search-btn" class="nm-btn" type="button">Search people</button>
+            <span class="nm-hint">Location narrows the report only — handles come from the name.</span>
+        </div>
+    </div>
+
+    <div class="nm-results" id="people-results"></div>
+
+    <div class="nm-form-card" style="margin-top:18px">
+        <div class="nm-form-grid">
+            <div class="nm-field" style="grid-column: 1 / -1;">
+                <label for="addr-query">Address lookup</label>
+                <input id="addr-query" type="text" placeholder="Street, city, state or ZIP" autocomplete="off">
+            </div>
+        </div>
+        <div class="nm-form-actions">
+            <button id="addr-search-btn" class="nm-btn nm-btn-ghost" type="button">Geocode address</button>
+            <span class="nm-hint">OpenStreetMap Nominatim · one request per search.</span>
+        </div>
+    </div>
+
+    <div class="nm-results" id="addr-results"></div>
+    <div class="nm-form-card" style="margin-top:18px">
+        <div class="nm-panel-title">Org chart from public sources</div>
+        <div class="nm-form-grid" style="margin-top:8px">
+            <div class="nm-field">
+                <label for="org-domain">Company domain</label>
+                <input id="org-domain" type="text" placeholder="gnupg.org" autocomplete="off">
+            </div>
+            <div class="nm-field">
+                <label for="org-github">GitHub org (optional)</label>
+                <input id="org-github" type="text" placeholder="cloudflare" autocomplete="off">
+            </div>
+        </div>
+        <div class="nm-form-actions">
+            <button id="org-build" class="nm-btn nm-btn-ghost" type="button">Build org chart</button>
+            <span class="nm-hint">PGP UIDs plus GitHub org members. Inferred roles, never invented people.</span>
+        </div>
+    </div>
+
+    <div class="nm-results" id="org-results"></div>
+
+</section>
+
+<!-- ================= DATA SEARCH ================= -->
+<section class="nm-pane" data-pane="data">
+    <div class="nm-pane-head">
+        <h1>Data <em>search</em></h1>
+        <p>Infrastructure facts for a domain, pulled from four keyless sources at once: DNS record
+           sets, the live TLS certificate identity, an HTTP fingerprint, and a port-43 WHOIS query
+           with registry referral. Paste a domain, a URL, or an email and the domain is extracted.</p>
+    </div>
+
+    <div class="nm-form-card">
+        <div class="nm-form-grid">
+            <div class="nm-field" style="grid-column: 1 / -1;">
+                <label for="data-query">Domain, URL or email</label>
+                <input id="data-query" type="text" placeholder="example.com" autocomplete="off" spellcheck="false">
+            </div>
+        </div>
+        <div class="nm-form-actions">
+            <button id="data-search-btn" class="nm-btn" type="button">Inspect</button>
+            <span class="nm-hint">Public record only: no scans, no credential probes.</span>
+        </div>
+    </div>
+
+    <div class="nm-results" id="data-results"></div>
+    <div class="nm-form-card" style="margin-top:18px">
+        <div class="nm-panel-title">Extended infrastructure checks</div>
+        <div class="nm-form-actions" style="margin-top:6px">
+            <button class="nm-btn nm-btn-ghost" data-infra="crtsh" type="button">Subdomains (crt.sh)</button>
+            <button class="nm-btn nm-btn-ghost" data-infra="mail" type="button">Mail chain</button>
+            <button class="nm-btn nm-btn-ghost" data-infra="tls" type="button">TLS cert</button>
+            <button class="nm-btn nm-btn-ghost" data-infra="favicon" type="button">Favicon hash</button>
+            <button class="nm-btn nm-btn-ghost" data-infra="netblock" type="button">Netblock</button>
+            <button class="nm-btn" data-infra="origin" type="button">Hunt origin</button>
+        </div>
+        <p class="nm-hint" id="infra-hint">Uses the domain or IP above. Findings are public records, not scans.</p>
+    </div>
+
+    <div class="nm-results" id="infra-results"></div>
+
+</section>
+
+
+<!-- ================= IP SEARCH ================= -->
+<section class="nm-pane" data-pane="ip">
+    <div class="nm-pane-head">
+        <h1>IP <em>search</em></h1>
+        <p>An address is a location and an owner at once. Enter an IPv4/IPv6 address, or a hostname
+           and Nomen resolves it first — that is the usual shape of an origin hunt. The card returns
+           country, region, city, postal code, ASN, network owner, reverse DNS, proxy/hosting class
+           and the WHOIS netblock, with the coordinates plotted on OpenStreetMap.</p>
+    </div>
+
+    <div class="nm-form-card">
+        <div class="nm-form-grid">
+            <div class="nm-field" style="grid-column: 1 / -1;">
+                <label for="ip-query">IP address or hostname</label>
+                <input id="ip-query" type="text" placeholder="8.8.8.8  ·  1.1.1.1  ·  example.com" autocomplete="off" spellcheck="false">
+            </div>
+        </div>
+        <div class="nm-form-actions">
+            <button id="ip-search-btn" class="nm-btn" type="button">Locate IP</button>
+            <span class="nm-hint">Public geolocation only, city-level at best. A hit is the ISP's allocation point, not a household.</span>
+        </div>
+    </div>
+
+    <div class="nm-results" id="ip-results"></div>
+</section>
+
+
+<!-- ================= ENTITY GRAPH ================= -->
+<section class="nm-pane" data-pane="graph">
+    <div class="nm-pane-head">
+        <h1>Entity <em>graph</em></h1>
+        <p>Every hit is stored as a node and a relation, with the source that justified it.
+           Click a node to see its neighbourhood and the next pivots worth running.</p>
+    </div>
+
+    <div class="nm-hist-toolbar">
+        <span class="nm-hint" id="graph-stats">Loading…</span>
+        <button id="graph-refresh" class="nm-btn nm-btn-ghost" type="button">Refresh</button>
+        <button id="graph-clear" class="nm-btn nm-btn-ghost" type="button">Clear graph</button>
+    </div>
+
+    <div class="nm-table-wrap" style="padding:14px">
+        <div id="graph-nodes" class="nm-graph-nodes"></div>
+    </div>
+
+    <div class="nm-results" id="graph-detail"></div>
+</section>
+
+<!-- ================= WATCHLIST ================= -->
+<section class="nm-pane" data-pane="watchlist">
+    <div class="nm-pane-head">
+        <h1>Watch<em>list</em></h1>
+        <p>Save a target, re-run it later, and see only what changed: new accounts, vanished
+           accounts, edited profiles. This is the feature that gives you something on day two.</p>
+    </div>
+
+    <div class="nm-form-card">
+        <div class="nm-form-grid">
+            <div class="nm-field">
+                <label for="watch-query">Target</label>
+                <input id="watch-query" type="text" placeholder="octocat" autocomplete="off">
+            </div>
+            <div class="nm-field">
+                <label for="watch-type">Type</label>
+                <select id="watch-type">
+                    <option value="username">Username</option>
+                    <option value="email">Email</option>
+                    <option value="phone">Phone</option>
+                    <option value="name">People</option>
+                    <option value="domain">Domain</option>
+                    <option value="ip">IP</option>
+                </select>
+            </div>
+        </div>
+        <div class="nm-form-actions">
+            <button id="watch-add" class="nm-btn" type="button">Add target</button>
+            <button id="watch-run" class="nm-btn nm-btn-ghost" type="button">Run all</button>
+            <span class="nm-hint">A run sweeps every checked platform, so keep the list short.</span>
+        </div>
+    </div>
+
+    <div class="nm-table-wrap" id="watch-table-wrap">
+        <table class="nm-table">
+            <colgroup><col class="c-q"><col class="c-type"><col class="c-time"><col class="c-time"><col class="c-act"></colgroup>
+            <thead>
+                <tr><th>Target</th><th>Type</th><th>Added</th><th>Last run</th><th></th></tr>
+            </thead>
+            <tbody id="watch-body"></tbody>
+        </table>
+    </div>
+
+    <div class="nm-results" id="watch-detail"></div>
+</section>
+
+
+<!-- ================= BATCH ================= -->
+<section class="nm-pane" data-pane="batch">
+    <div class="nm-pane-head">
+        <h1>Batch <em>lane</em></h1>
+        <p>Paste a list, pick a type, walk away. Each item is swept with pacing so one source
+           cannot burn your egress, and the result is exportable as CSV.</p>
+    </div>
+
+    <div class="nm-form-card">
+        <div class="nm-form-grid">
+            <div class="nm-field" style="grid-column: 1 / -1;">
+                <label for="batch-items">Targets, one per line (max 200)</label>
+                <textarea id="batch-items" class="nm-textarea" rows="6" placeholder="octocat&#10;8.8.8.8&#10;example.com"></textarea>
+            </div>
+            <div class="nm-field">
+                <label for="batch-type">Type</label>
+                <select id="batch-type">
+                    <option value="username">Username</option>
+                    <option value="email">Email</option>
+                    <option value="phone">Phone</option>
+                    <option value="name">People</option>
+                    <option value="domain">Domain</option>
+                    <option value="ip">IP</option>
+                </select>
+            </div>
+            <div class="nm-field">
+                <label for="batch-pacing">Pacing (seconds between items)</label>
+                <input id="batch-pacing" class="nm-num" type="number" min="0" max="60" step="1" value="2" style="width:110px">
+            </div>
+        </div>
+        <div class="nm-form-actions">
+            <button id="batch-submit" class="nm-btn" type="button">Start batch</button>
+            <span class="nm-hint" id="batch-note">Runs in the background; the table updates as items finish.</span>
+        </div>
+    </div>
+
+    <div class="nm-table-wrap">
+        <table class="nm-table">
+            <colgroup><col class="c-q"><col class="c-type"><col class="c-res"><col class="c-status"><col class="c-time"><col class="c-act"></colgroup>
+            <thead><tr><th>Job</th><th>Type</th><th>Progress</th><th>State</th><th>Started</th><th></th></tr></thead>
+            <tbody id="batch-jobs"></tbody>
+        </table>
+    </div>
+
+    <div class="nm-results" id="batch-detail"></div>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section class="nm-pane" data-pane="history">
+    <div class="nm-pane-head">
+        <h1>History</h1>
+        <p id="hist-count">0 past searches</p>
+    </div>
+
+    <div class="nm-hist-toolbar">
+        <button class="nm-chip-btn is-active" data-hist-type="all" type="button">All</button>
+        <button class="nm-chip-btn" data-hist-type="username" type="button">Username</button>
+        <button class="nm-chip-btn" data-hist-type="email" type="button">Email</button>
+        <button class="nm-chip-btn" data-hist-type="phone" type="button">Phone</button>
+        <button class="nm-chip-btn" data-hist-type="name" type="button">People</button>
+        <button class="nm-chip-btn" data-hist-type="domain" type="button">Data</button>
+        <button class="nm-chip-btn" data-hist-type="address" type="button">Address</button>
+        <button class="nm-chip-btn" data-hist-type="ip" type="button">IP</button>
+        <input id="hist-filter" class="nm-hist-search" type="text" placeholder="Filter queries" autocomplete="off">
+        <button id="hist-clear" class="nm-btn nm-btn-ghost" type="button">Clear history</button>
+    </div>
+
+    <div class="nm-table-wrap" id="hist-table-wrap">
+        <table class="nm-table">
+            <colgroup>
+                <col class="c-q"><col class="c-type"><col class="c-res">
+                <col class="c-status"><col class="c-time"><col class="c-act">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th scope="col">Query</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Results</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Time</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody id="hist-body"></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section class="nm-pane" data-pane="settings">
+    <div class="nm-pane-head">
+        <h1>Settings</h1>
+        <p>This node is yours: no account, no plan, no token meter. These values live in
+           <code class="nm-hint">data/settings.json</code> and are read on every search.</p>
+    </div>
+
+    <div class="nm-settings-grid">
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>Save search history</h4>
+                <p>When off, queries run normally but nothing is written to the local SQLite history.</p>
+            </div>
+            <div id="set-history" class="nm-switch" role="switch" aria-checked="true" tabindex="0" aria-label="Save search history"></div>
+        </div>
+
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>Save findings to the graph</h4>
+                <p>Every hit becomes a node and a relation. Turn off to keep searches stateless.</p>
+            </div>
+            <div id="set-graph" class="nm-switch" role="switch" aria-checked="true" tabindex="0" aria-label="Save findings to the graph"></div>
+        </div>
+
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>Per-check timeout</h4>
+                <p>Seconds a single platform probe may take before it is counted as missed (3–120).</p>
+            </div>
+            <input id="set-timeout" class="nm-num" type="number" min="3" max="120" step="1" value="15">
+        </div>
+
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>Parallel slots</h4>
+                <p>How many platform checks run concurrently (1–50). Lower it if a site starts rate limiting.</p>
+            </div>
+            <input id="set-concurrency" class="nm-num" type="number" min="1" max="50" step="1" value="15">
+        </div>
+
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>HIBP API key <span class="nm-hint">optional</span></h4>
+                <p>Breach counts for an email in the aggregate card. Leave empty to skip that source.</p>
+            </div>
+            <input id="set-key-hibp" class="nm-num" type="password" style="width:220px" autocomplete="off" placeholder="—">
+        </div>
+
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>Dehashed key <span class="nm-hint">optional</span></h4>
+                <p>Credential-leak lookups require a paid Dehashed account; empty means the source is skipped.</p>
+            </div>
+            <input id="set-key-dehashed" class="nm-num" type="password" style="width:220px" autocomplete="off" placeholder="—">
+        </div>
+
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>GitHub token <span class="nm-hint">optional</span></h4>
+                <p>Raises the GitHub rate limit from 60 to 5,000 requests/hour. A fine-grained read-only token is enough.</p>
+            </div>
+            <input id="set-key-github" class="nm-num" type="password" style="width:220px" autocomplete="off" placeholder="—">
+        </div>
+
+        
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>Watchlist alerts</h4>
+                <p>When a watched target changes, send the diff to an ntfy topic or a webhook. Empty means nothing is sent.</p>
+            </div>
+            <div class="nm-switch" id="set-alerts" role="switch" aria-checked="false" tabindex="0" aria-label="Watchlist alerts"></div>
+        </div>
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>ntfy topic</h4>
+                <p>Plain topic name on ntfy.sh, or a full URL for a self-hosted instance.</p>
+            </div>
+            <input id="set-ntfy" class="nm-num" type="text" style="width:260px" autocomplete="off" placeholder="nomen-alerts">
+        </div>
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>Webhook URL</h4>
+                <p>POST target that receives the JSON diff.</p>
+            </div>
+            <input id="set-webhook" class="nm-num" type="text" style="width:260px" autocomplete="off" placeholder="https://…">
+        </div>
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>Run watchlist every (hours)</h4>
+                <p>0 disables the in-app scheduler. Minimum 1. The loop only sweeps while alerts are enabled with a channel set.</p>
+            </div>
+            <input id="set-interval" class="nm-num" type="number" min="0" max="720" step="1" value="0" style="width:110px">
+        </div>
+
+    <div class="nm-panel-title" style="margin-top:26px">Egress and OPSEC</div>
+    <div class="nm-settings-grid">
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>Proxy pool</h4>
+                <p id="opsec-status">Loading…</p>
+            </div>
+            <button id="opsec-refresh" class="nm-btn nm-btn-ghost" type="button">Refresh</button>
+        </div>
+        <div class="nm-setting-row">
+            <div class="nm-setting-copy">
+                <h4>Leak warning</h4>
+                <p id="opsec-leak">Direct connections expose your client IP and user agent to every source.</p>
+            </div>
+            <span id="opsec-leak-badge" class="nm-badge">unknown</span>
+        </div>
+        <div class="nm-form-card">
+            <div class="nm-panel-title">Record a burn</div>
+            <div class="nm-form-grid" style="margin-top:8px">
+                <div class="nm-field">
+                    <label for="burn-identity">Egress identity</label>
+                    <input id="burn-identity" type="text" placeholder="proxy label or ip" autocomplete="off">
+                </div>
+                <div class="nm-field">
+                    <label for="burn-target">Target it is burned on</label>
+                    <input id="burn-target" type="text" placeholder="example.org" autocomplete="off">
+                </div>
+                <div class="nm-field">
+                    <label for="burn-ttl">TTL (hours)</label>
+                    <input id="burn-ttl" class="nm-num" type="number" min="0" max="720" value="24" style="width:110px">
+                </div>
+            </div>
+            <div class="nm-form-actions">
+                <button id="burn-add" class="nm-btn nm-btn-ghost" type="button">Record burn</button>
+                <span class="nm-hint" id="burn-note">Which infrastructure is already blown for which target.</span>
+            </div>
+        </div>
+
+        <div class="nm-section-label">Proxy pool</div>
+        <div class="nm-form-grid" style="grid-template-columns: 2fr 1fr auto; align-items: end; margin-bottom:10px">
+            <div class="nm-field">
+                <label for="proxy-url">Proxy URL</label>
+                <input id="proxy-url" type="text" placeholder="socks5h://127.0.0.1:9050" autocomplete="off">
+            </div>
+            <div class="nm-field">
+                <label for="proxy-tags">Source tags</label>
+                <input id="proxy-tags" type="text" placeholder="github, reddit" autocomplete="off">
+            </div>
+            <button id="proxy-add" class="nm-btn" type="button">Add</button>
+        </div>
+        <ul class="nm-list" id="opsec-proxies" style="margin-bottom:18px"></ul>
+
+        <div class="nm-table-wrap">
+            <table class="nm-table">
+                <colgroup><col class="c-q"><col class="c-type"><col class="c-time"><col class="c-act"></colgroup>
+                <thead><tr><th>Identity</th><th>Target</th><th>Expires</th><th></th></tr></thead>
+                <tbody id="opsec-burns"></tbody>
+            </table>
+        </div>
+    </div>
+
+<div class="nm-save-row">
+            <button id="settings-save" class="nm-btn" type="button">Save settings</button>
+            <span id="settings-note" class="nm-save-note"></span>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{# extra_scripts must sit at template top level. Nested inside the content block
+   Jinja rendered it twice, which double-bound every handler in panes.js and
+   extended.js: switches toggled twice (appearing dead) and both forms fired two
+   searches per click. #}
+{% block extra_scripts %}
+<script src="{{ url_for('static', path='js/panes.js') }}?v=3" defer></script>
+<script src="{{ url_for('static', path='js/extended.js') }}?v=2" defer></script>
+{% endblock %}

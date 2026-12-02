@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NOMEN — Brand Sheet</title>
+<style>
+  @page { size: 1600px 1180px; margin: 0; }
+  :root{
+    --bg:#06070a; --panel:#0a0c11; --panel2:#0e1118; --line:rgba(255,255,255,.08);
+    --text:#eef1f7; --muted:#98a0b4; --faint:#666d80;
+    --violet:#7c5cff; --indigo:#5b7cff; --cyan:#2de2e6; --mint:#3de0a0; --pink:#ff5fa2;
+    --mono:"JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace;
+    --sans:"Inter","Segoe UI Variable Text",-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    width:1600px;min-height:1180px;background:var(--bg);color:var(--text);
+    font-family:var(--sans);padding:56px 64px;position:relative;overflow:hidden;
+  }
+  body:before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(760px 460px at 8% -6%,rgba(124,92,255,.26),transparent 62%),
+      radial-gradient(620px 400px at 92% 2%,rgba(45,226,230,.13),transparent 60%),
+      radial-gradient(700px 480px at 55% 104%,rgba(255,95,162,.10),transparent 66%);
+  }
+  body:after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+    background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(1100px 760px at 50% 0%,#000 8%,transparent 80%);
+    mask-image:radial-gradient(1100px 760px at 50% 0%,#000 8%,transparent 80%);
+  }
+  .wrap{position:relative;z-index:1}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:44px}
+  .lockup{display:flex;align-items:center;gap:22px}
+  .mark{
+    width:92px;height:92px;border-radius:26px;display:grid;place-items:center;color:#0a0612;
+    background:linear-gradient(150deg,rgba(124,92,255,.95),rgba(45,226,230,.7));
+    box-shadow:0 26px 60px -26px rgba(124,92,255,.95),inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .mark svg{width:52px;height:52px}
+  .word{font-size:64px;font-weight:650;letter-spacing:.16em;line-height:1;text-transform:uppercase}
+  .word small{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.32em;color:var(--cyan);margin-top:12px;text-transform:uppercase;font-weight:500}
+  .meta{text-align:right;font-family:var(--mono);font-size:11px;line-height:2;color:var(--faint);letter-spacing:.14em;text-transform:uppercase}
+  .meta b{color:var(--muted);font-weight:500}
+  .tagline{font-size:30px;letter-spacing:-.025em;line-height:1.35;max-width:900px;margin-bottom:12px}
+  .tagline em{font-style:normal;background:linear-gradient(100deg,#b6a3ff,#7c5cff 40%,#2de2e6 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .tagsub{font-size:14px;color:var(--muted);line-height:1.7;max-width:760px;margin-bottom:48px}
+
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+    border:1px solid var(--line);border-radius:18px;padding:22px;position:relative;overflow:hidden;
+  }
+  .card h6{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);font-weight:500;margin-bottom:18px}
+  .s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s3{grid-column:span 3}
+
+  /* symbol variants */
+  .syms{display:flex;gap:18px;align-items:center}
+  .tile{width:104px;height:104px;border-radius:24px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+  .tile svg{width:54px;height:54px}
+  .tile.grad{background:linear-gradient(150deg,#7c5cff,#2de2e6);border:none;color:#0a0612;box-shadow:0 22px 50px -26px rgba(124,92,255,.9)}
+  .tile.solid{background:var(--violet);border:none;color:#fff}
+  .tile.mono{background:#fff;border:none;color:#0a0c11}
+  .syms .cap{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);text-align:center;margin-top:10px}
+
+  /* palette */
+  .sw{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .switem{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:rgba(255,255,255,.02)}
+  .switem .dot{width:30px;height:30px;border-radius:8px;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .switem .nm{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text)}
+  .switem .hx{display:block;font-family:var(--mono);font-size:9.5px;color:var(--faint);margin-top:2px}
+
+  /* type */
+  .type-row{display:flex;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .type-row:last-child{border-bottom:none}
+  .type-row .spec{font-family:var(--mono);font-size:9.5px;color:var(--faint);width:112px;flex-shrink:0;letter-spacing:.1em;text-transform:uppercase}
+  .d1{font-size:34px;letter-spacing:-.03em;font-weight:640}
+  .d2{font-size:22px;letter-spacing:-.02em;font-weight:600}
+  .bd{font-size:14px;color:var(--muted)}
+  .mn{font-family:var(--mono);font-size:12.5px;color:var(--cyan)}
+
+  /* components */
+  .ui{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{border-radius:11px;padding:11px 20px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(135deg,#7c5cff,#5b7cff);box-shadow:0 12px 30px -14px rgba(124,92,255,1),inset 0 1px 0 rgba(255,255,255,.3)}
+  .btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);box-shadow:none}
+  .pill{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:7px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+  .pill.on{color:#8ef0c4;background:rgba(61,224,160,.12);border-color:rgba(61,224,160,.3)}
+  .pill.acc{color:#c9bcff;background:rgba(124,92,255,.14);border-color:rgba(124,92,255,.34)}
+  .pill.cy{color:#8ef0f3;background:rgba(45,226,230,.12);border-color:rgba(45,226,230,.3)}
+  .searchbar{display:flex;align-items:center;gap:12px;height:58px;padding:0 8px 0 16px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(12,14,20,.9);box-shadow:0 18px 50px -30px rgba(0,0,0,.95);width:100%;margin-top:4px}
+  .searchbar .q{font-family:var(--mono);font-size:14px;color:var(--text);flex:1}
+  .searchbar .k{font-family:var(--mono);font-size:10px;color:var(--faint);border:1px solid var(--line);border-radius:6px;padding:3px 7px}
+  .searchbar .go{height:44px;display:grid;place-items:center;padding:0 18px;border-radius:11px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(135deg,#7c5cff,#5b7cff)}
+
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="lockup">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="3.1" fill="currentColor"/>
+          <path d="M6.4 17.6a8 8 0 0 1 0-11.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M17.6 6.4a8 8 0 0 1 0 11.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="word">Nomen<small>Identity Intelligence</small></div>
+      </div>
+    </div>
+    <div class="meta">
+      <div>Brand sheet <b>v1.0</b></div>
+      <div>Category <b>OSINT / identity</b></div>
+      <div>Palette <b>obsidian + violet</b></div>
+    </div>
+  </div>
+
+  <div class="tagline">Every alias. <em>One query.</em></div>
+  <div class="tagsub">
+    Nomen is the Latin word for <i>name</i>. The mark is an identity ripple: one solid core (the subject)
+    read from two opposite arcs (the sources). Same silhouette at 16px as at 512px, single color, works on
+    any surface. Positioning: a quiet, fast, self-hosted identity resolver — not a people-search data broker.
+  </div>
+
+  <div class="grid">
+
+    <div class="card s5">
+      <h6>Symbol · construction &amp; variants</h6>
+      <div class="syms">
+        <div><div class="tile grad"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.1" fill="currentColor"/><path d="M6.4 17.6a8 8 0 0 1 0-11.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M17.6 6.4a8 8 0 0 1 0 11.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><div class="cap">Primary</div></div>
+        <div><div class="tile solid"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.1" fill="currentColor"/><path d="M6.4 17.6a8 8 0 0 1 0-11.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M17.6 6.4a8 8 0 0 1 0 11.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><div class="cap">Flat</div></div>
+        <div><div class="tile mono"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.1" fill="currentColor"/><path d="M6.4 17.6a8 8 0 0 1 0-11.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M17.6 6.4a8 8 0 0 1 0 11.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><div class="cap">Reverse</div></div>
+        <div><div class="tile"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.1" fill="currentColor"/><path d="M6.4 17.6a8 8 0 0 1 0-11.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M17.6 6.4a8 8 0 0 1 0 11.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><div class="cap">Mono dark</div></div>
+      </div>
+    </div>
+
+    <div class="card s7">
+      <h6>Palette</h6>
+      <div class="sw">
+        <div class="switem"><span class="dot" style="background:#06070a"></span><div><span class="nm">Obsidian</span><span class="hx">#06070A</span></div></div>
+        <div class="switem"><span class="dot" style="background:#0e1118"></span><div><span class="nm">Surface</span><span class="hx">#0E1118</span></div></div>
+        <div class="switem"><span class="dot" style="background:#7c5cff"></span><div><span class="nm">Violet</span><span class="hx">#7C5CFF</span></div></div>
+        <div class="switem"><span class="dot" style="background:#2de2e6"></span><div><span class="nm">Cyan</span><span class="hx">#2DE2E6</span></div></div>
+        <div class="switem"><span class="dot" style="background:#3de0a0"></span><div><span class="nm">Mint · hit</span><span class="hx">#3DE0A0</span></div></div>
+        <div class="switem"><span class="dot" style="background:#ff5fa2"></span><div><span class="nm">Signal</span><span class="hx">#FF5FA2</span></div></div>
+      </div>
+    </div>
+
+    <div class="card s5">
+      <h6>Typography</h6>
+      <div class="type-row"><span class="spec">Display / 640</span><span class="d1">Every alias</span></div>
+      <div class="type-row"><span class="spec">Heading / 600</span><span class="d2">Identity dossier</span></div>
+      <div class="type-row"><span class="spec">Body / 14</span><span class="bd">Ranked presence across 43 public platforms.</span></div>
+      <div class="type-row"><span class="spec">Mono / 12.5</span><span class="mn">@octocat · 8.6s · 17 missed</span></div>
+    </div>
+
+    <div class="card s7">
+      <h6>Components</h6>
+      <div class="searchbar">
+        <span class="q">octocat</span>
+        <span class="k">⌘K</span>
+        <span class="go">Search</span>
+      </div>
+      <div class="ui" style="margin-top:16px">
+        <span class="btn">Search</span>
+        <span class="btn ghost">Export</span>
+        <span class="pill on">Found</span>
+        <span class="pill acc">Username</span>
+        <span class="pill cy">Email</span>
+        <span class="pill">Not found</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    <span>Nomen · identity intelligence</span>
+    <span>Self-hosted · public sources only</span>
+    <span>DeepSeek V4.1 Flash 1017 · v1.0</span>
+  </div>
+</div>
+</body>
+</html>

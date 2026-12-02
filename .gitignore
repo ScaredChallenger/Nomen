@@ -1,0 +1,39 @@
+# Live data and databases — never commit
+data/
+*.db
+*.sqlite
+*.db.bak-*
+
+# Secrets
+.env
+
+# Personal / machine-specific (kept locally, not published)
+_personal/
+
+# Experimental native build (not part of the public browser app)
+Rust Rebuild/
+desktop/
+
+# Design artifacts and heavy binaries
+archive/
+branding/*.png
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.hermes/
+
+# OS
+Thumbs.db
+.DS_Store
+temp/
