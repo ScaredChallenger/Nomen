@@ -25,7 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sse_starlette.sse import EventSourceResponse
 
-from fingerprint.client import FingerprintClient, new_client
+from fingerprint.client import FingerprintClient, new_client, is_private_target
 from fingerprint.models import SearchResult
 from fingerprint.registry import TIER1_PLATFORM_IDS, TIER2_PLATFORM_IDS, get_platform
 from fingerprint.searcher import Searcher
@@ -357,6 +357,8 @@ async def api_github(name: str = Query(default=""), org: str = Query(default="")
 @app.get("/api/sources/orgchart")
 async def api_orgchart(domain: str = Query(...), org: str = Query(default="")) -> JSONResponse:
     try:
+        if is_private_target(domain):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import orgchart
         return JSONResponse(await orgchart.build(domain, github_org=org or None))
     except Exception as exc:
@@ -366,6 +368,8 @@ async def api_orgchart(domain: str = Query(...), org: str = Query(default="")) -
 @app.get("/api/sources/crtsh")
 async def api_crtsh(domain: str = Query(...), limit: int = Query(default=300, ge=1, le=1000)) -> JSONResponse:
     try:
+        if is_private_target(domain):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import crtsh
         return JSONResponse(await crtsh.subdomains(domain, limit=limit))
     except Exception as exc:
@@ -375,6 +379,8 @@ async def api_crtsh(domain: str = Query(...), limit: int = Query(default=300, ge
 @app.get("/api/sources/favicon")
 async def api_favicon(target: str = Query(...)) -> JSONResponse:
     try:
+        if is_private_target(target):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import favicon
         return JSONResponse(await favicon.fingerprint(target))
     except Exception as exc:
@@ -384,6 +390,8 @@ async def api_favicon(target: str = Query(...)) -> JSONResponse:
 @app.get("/api/sources/tls")
 async def api_tls(host: str = Query(...)) -> JSONResponse:
     try:
+        if is_private_target(host):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import tls_cluster
         return JSONResponse(await tls_cluster.cert_fingerprint(host))
     except Exception as exc:
@@ -397,12 +405,17 @@ async def api_netblock(ip: str = Query(...), limit: int = Query(default=32, ge=1
         import socket
         from fingerprint.sources import netblock
         target = ip.strip()
+        if is_private_target(target):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         try:
             ipaddress.ip_address(target)
         except ValueError:
-            # The Data pane feeds this the same field as the other tools, which may
+            # The Data pane feeds this same field as the other tools, which may
             # hold a hostname; resolve it rather than returning a ValueError card.
-            target = await asyncio.to_thread(lambda: socket.gethostbyname(ip.strip()))
+            resolved = await asyncio.to_thread(lambda: socket.gethostbyname(ip.strip()))
+            if is_private_target(resolved):
+                return JSONResponse({"error": "resolved address is private or reserved"}, status_code=400)
+            target = resolved
         return JSONResponse(await netblock.neighbours(target, limit=limit))
     except Exception as exc:
         return _err(exc)
@@ -411,6 +424,8 @@ async def api_netblock(ip: str = Query(...), limit: int = Query(default=32, ge=1
 @app.get("/api/sources/mail")
 async def api_mail(domain: str = Query(...)) -> JSONResponse:
     try:
+        if is_private_target(domain):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import mail_dns
         return JSONResponse(await mail_dns.mail_chain(domain))
     except Exception as exc:
@@ -420,6 +435,8 @@ async def api_mail(domain: str = Query(...)) -> JSONResponse:
 @app.get("/api/sources/patterns")
 async def api_patterns(first: str = Query(...), last: str = Query(...), domain: str = Query(...)) -> JSONResponse:
     try:
+        if is_private_target(domain):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import email_patterns
         return JSONResponse(await email_patterns.propose(first, last, domain))
     except Exception as exc:
@@ -586,6 +603,8 @@ async def api_origin(
     budget: float = Query(default=35.0, ge=5.0, le=120.0),
 ) -> JSONResponse:
     try:
+        if is_private_target(domain):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.origin import hunt
         return JSONResponse(await hunt(domain, max_hosts=hosts, budget_s=budget))
     except Exception as exc:
