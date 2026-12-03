@@ -2,19 +2,36 @@
 
 from __future__ import annotations
 
+import asyncio
+import ipaddress
 from typing import Any
 
-import asyncio
 import httpx
 
 from fingerprint.egress_router import EgressRouter
 
-USER_AGENT = (
-    "Fingerprint/0.1.0 (personal OSINT tool; contact: researcher@example.com)"
-)
+USER_AGENT = "Fingerprint/0.1.0 (personal OSINT tool; contact: researcher@example.com)"
 
 DEFAULT_TIMEOUT = 15.0
 DEFAULT_RETRIES = 2
+
+
+def is_private_target(host: str) -> bool:
+    """True when *host* is a private/reserved/loopback address that must not be
+    probed outbound (SSRF guard). Accepts a literal IP or a hostname; hostnames
+    that cannot be parsed as IPs are treated as non-private (callers that resolve
+    hostnames should re-check the resolved address)."""
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_reserved
+        or ip.is_multicast
+    )
 
 
 class FingerprintClient:
