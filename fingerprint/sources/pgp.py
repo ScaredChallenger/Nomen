@@ -20,7 +20,7 @@ from typing import Any
 
 import httpx
 
-USER_AGENT = "Nomen/0.1 (self-hosted identity intelligence)"
+from fingerprint.constants import USER_AGENT
 KEYSERVERS = [
     "https://keys.openpgp.org/pks/lookup",
     "https://keyserver.ubuntu.com/pks/lookup",

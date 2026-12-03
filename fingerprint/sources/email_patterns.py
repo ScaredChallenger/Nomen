@@ -28,7 +28,7 @@ from datetime import datetime, timezone
 import dns.exception
 import dns.resolver
 
-USER_AGENT = "Nomen/0.1 (self-hosted identity intelligence)"
+from fingerprint.constants import USER_AGENT
 
 # Ranked by real-world frequency. Dedup applied after rendering.
 _TEMPLATES: tuple[str, ...] = (

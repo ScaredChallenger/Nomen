@@ -8,6 +8,7 @@ from typing import Any
 import httpx
 
 from fingerprint.checkers.base import AbstractBaseChecker, _safe_int
+from fingerprint.constants import DEFAULT_HTTP_TIMEOUT
 from fingerprint.models import ProfileFields, SearchResult
 
 
@@ -183,7 +184,7 @@ class BlueskyChecker(AbstractBaseChecker):
         params = {"handle": handle}
 
         try:
-            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+            async with httpx.AsyncClient(timeout=DEFAULT_HTTP_TIMEOUT, follow_redirects=True) as client:
                 resp = await client.get(url, params=params)
         except httpx.HTTPError:
             return SearchResult(

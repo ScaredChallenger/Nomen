@@ -9,10 +9,10 @@ from typing import Any
 import httpx
 
 from fingerprint.egress_router import EgressRouter
+from fingerprint.constants import DEFAULT_TIMEOUT
 
 USER_AGENT = "Fingerprint/0.1.0 (personal OSINT tool; contact: researcher@example.com)"
 
-DEFAULT_TIMEOUT = 15.0
 DEFAULT_RETRIES = 2
 
 

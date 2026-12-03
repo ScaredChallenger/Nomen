@@ -19,7 +19,7 @@ from typing import Any
 
 import httpx
 
-USER_AGENT = "Nomen/0.1 (self-hosted identity intelligence)"
+from fingerprint.constants import USER_AGENT
 API = "https://api.github.com"
 HTML = "https://github.com"
 

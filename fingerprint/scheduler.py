@@ -11,6 +11,8 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from fingerprint.constants import DEFAULT_TIMEOUT
+
 _task: asyncio.Task | None = None
 
 
@@ -37,7 +39,7 @@ async def _loop(interval_hours: float, stop: asyncio.Event) -> None:
         try:
             from fingerprint.watcher import run_once
 
-            await run_once(timeout=15.0)
+            await run_once(timeout=DEFAULT_TIMEOUT)
         except Exception:
             # a failed sweep must not kill the loop
             continue

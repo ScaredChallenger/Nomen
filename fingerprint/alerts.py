@@ -22,13 +22,14 @@ from pathlib import Path
 
 import httpx
 
+from fingerprint.constants import USER_AGENT, DEFAULT_HTTP_TIMEOUT
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 DATA.mkdir(parents=True, exist_ok=True)
 CONFIG_PATH = DATA / "alerts.json"
 STATE_PATH = DATA / "alerts_state.json"
 
-USER_AGENT = "Nomen/0.1 (self-hosted identity intelligence)"
 NTFX_BASE = "https://ntfy.sh"
 
 
@@ -139,7 +140,7 @@ def build_message(run: dict) -> str:
 
 
 def _post(url: str, payload: dict) -> None:
-    httpx.post(url, json=payload, timeout=10.0, headers={"User-Agent": USER_AGENT})
+    httpx.post(url, json=payload, timeout=DEFAULT_HTTP_TIMEOUT, headers={"User-Agent": USER_AGENT})
 
 
 def notify(run: dict, dry_run: bool = False) -> dict:

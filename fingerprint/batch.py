@@ -1,7 +1,7 @@
 """Batch lane — run one search query across many items, persisted in SQLite.
 
 Public API:
-    submit(items, query_type="username", concurrency=3, timeout=15.0, pacing_s=2.0)
+    submit(items, query_type="username", concurrency=3, timeout=DEFAULT_TIMEOUT, pacing_s=2.0)
         -> {"job_id", "count"}
     status(job_id) -> {"job_id","query_type","state","total","done","hits",
                        "started_at","finished_at","items":[...]} or None
@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from fingerprint.searcher import Searcher
+from fingerprint.constants import DEFAULT_TIMEOUT
 
 ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = ROOT / "data" / "batch.db"
@@ -122,7 +123,7 @@ def submit(
     items: list[str],
     query_type: str = "username",
     concurrency: int = 3,
-    timeout: float = 15.0,
+    timeout: float = DEFAULT_TIMEOUT,
     pacing_s: float = 2.0,
 ) -> dict[str, Any]:
     """Create a batch job and start its sweep. Raises ValueError on a bad type."""
