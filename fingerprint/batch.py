@@ -132,6 +132,8 @@ def submit(
             f"unknown query_type {query_type!r}; use one of {sorted(ALLOWED_TYPES)}"
         )
     cleaned = _clean_items(items)
+    # Clamp operator-controlled pacing so a form can't disable rate limiting.
+    pacing_s = min(60.0, max(0.0, float(pacing_s)))
     job_id = uuid.uuid4().hex
     now = _ts()
     _ensure_schema()
@@ -226,6 +228,16 @@ async def _process(
     query_type: str,
 ) -> None:
     try:
+        # OPSEC cooldown — skip burned targets instead of searching them
+        try:
+            from fingerprint.opsec import EgressManager
+
+            if EgressManager().is_burned("operator", query):
+                _set_item_done(item_id, 0, 0, [])
+                return
+        except Exception:
+            # OPSEC check failure must not block the sweep
+            pass
         async with sem:
             if cancel.is_set():
                 _set_item_state(item_id, "cancelled")

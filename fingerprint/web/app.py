@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import logging
 import os
 import socket
 import sys
@@ -56,6 +57,21 @@ app = FastAPI(
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
+
+_LOG = logging.getLogger("nomen")
+
+_opsec_mgr = None
+
+
+def _opsec():
+    """Lazily-created OPSEC manager (file I/O + SQLite, so not at import time)."""
+    global _opsec_mgr
+    if _opsec_mgr is None:
+        from fingerprint.opsec import EgressManager
+
+        _opsec_mgr = EgressManager()
+    return _opsec_mgr
+
 
 # Load auth tokens (.env file or existing env vars) before first search.
 # This enables gmail_people and grammarly_license stubs to become live
@@ -285,6 +301,16 @@ async def stream(
             detail=f"Unknown query type '{type}'. Use one of: {', '.join(sorted(ALLOWED_QUERY_TYPES))}.",
         )
 
+    # OPSEC cooldown — refuse to search a burned target
+    try:
+        if _opsec().is_burned("operator", q):
+            raise HTTPException(status_code=429, detail="target is under cooldown")
+    except HTTPException:
+        raise
+    except Exception:
+        # OPSEC check failure must not block searches
+        pass
+
     saved = load_settings()
     timeout = timeout or float(saved["timeout"])
     concurrency = concurrency or int(saved["concurrency"])
@@ -328,7 +354,17 @@ def _pick_port(start: int = 8123) -> int:
 # ---------------------------------------------------------------------------
 
 def _err(exc: Exception) -> JSONResponse:
-    return JSONResponse({"error": f"{type(exc).__name__}: {exc}"}, status_code=200)
+    """Log the real exception server-side; return a sanitized response to the client.
+
+    ValueError (bad input) -> HTTP 400. Anything else -> HTTP 500. The body never
+    leaks type(exc).__name__ or the raw exception text.
+    """
+    status_code = 400 if isinstance(exc, ValueError) else 500
+    _LOG.exception("request failed: %s: %s", type(exc).__name__, exc)
+    return JSONResponse(
+        {"error": "bad request" if status_code == 400 else "internal error"},
+        status_code=status_code,
+    )
 
 
 @app.get("/api/sources/pgp")
