@@ -27,7 +27,7 @@ def check(label, cond, detail=""):
 
 
 # ---------- favicon: mmh3_32 (pure python, no mmh3 import in shipped code) ----------
-from fingerprint.sources.favicon import mmh3_32, shodan_query, fingerprint  # noqa: E402
+from fingerprint.sources.favicon import fingerprint, mmh3_32, shodan_query  # noqa: E402
 
 check("mmh3 empty is 0", mmh3_32(b"") == 0)
 check("mmh3 returns int", isinstance(mmh3_32(b"abc"), int))
@@ -51,7 +51,7 @@ except ImportError:
     print("skip   mmh3 parity (reference package not installed)")
 
 # ---------- tls_cluster: similarity ----------
-from fingerprint.sources.tls_cluster import similarity, cert_fingerprint  # noqa: E402
+from fingerprint.sources.tls_cluster import cert_fingerprint, similarity  # noqa: E402
 
 identical = {"sha256": "deadbeef", "cn": "example.com", "sans": ["a.com", "b.com"]}
 check("similarity identical = 1.0", similarity(identical, dict(identical)) == 1.0)
@@ -79,9 +79,9 @@ check("normalise case folded",
       _normalise("WWW.GitHub.COM", "github.com") == "www.github.com")
 
 # ---------- netblock: invalid input ----------
-from fingerprint.sources.netblock import neighbours  # noqa: E402
-
 import asyncio  # noqa: E402
+
+from fingerprint.sources.netblock import neighbours  # noqa: E402
 
 
 def asyncio_run(coro):

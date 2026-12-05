@@ -14,8 +14,8 @@ from fingerprint.evidence import (  # noqa: E402
     SOURCE_CONFIDENCE,
     attach_to_bundle,
     mark_stale,
-    summarise,
     stamp_result,
+    summarise,
 )
 
 failures = []

@@ -10,9 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from fingerprint.checkers.people import handle_candidates          # noqa: E402
-from fingerprint.web import history as hist                        # noqa: E402
-from fingerprint.web.settings import DEFAULTS, _coerce             # noqa: E402
+from fingerprint.checkers.people import handle_candidates  # noqa: E402
+from fingerprint.web import history as hist  # noqa: E402
+from fingerprint.web.settings import DEFAULTS, _coerce  # noqa: E402
 
 failures = []
 
@@ -64,8 +64,10 @@ finally:
     hist.DB_PATH = orig
 
 # --- ip checker: normalisation and the refusals that need no network
-import asyncio                                                  # noqa: E402
-from fingerprint.checkers.ip import IPChecker                   # noqa: E402
+import asyncio  # noqa: E402
+
+from fingerprint.checkers.ip import IPChecker  # noqa: E402
+
 
 async def _ip_cases():
     chk = IPChecker(timeout=5)
@@ -82,8 +84,10 @@ check("unresolvable host refused", bad.exists is False and "neither" in (bad.err
 check("empty input refused", empty.exists is False, empty.error)
 
 # --- graph: ingest creates nodes/edges, misses create nothing, ids are canonical
-import tempfile as _tf, os as _os                                         # noqa: E402
-from fingerprint import graph as _graph                                   # noqa: E402
+import os as _os
+import tempfile as _tf  # noqa: E402
+
+from fingerprint import graph as _graph  # noqa: E402
 
 _gdb = _os.path.join(_tf.mkdtemp(), "g.db")
 _hit = {"platform_id": "github", "platform_name": "GitHub", "exists": True,
@@ -100,8 +104,10 @@ check("graph ignores misses", _miss["edges"] == 0, _miss)
 check("graph ids are canonical", _graph.node_id("Email", "  OCTO@Example.com ") == "email:octo@example.com")
 
 # --- watchlist: adding the same target twice must not stack duplicates
-import fingerprint.watchlist as _wl                                        # noqa: E402
-from pathlib import Path as _P                                             # noqa: E402
+from pathlib import Path as _P  # noqa: E402
+
+import fingerprint.watchlist as _wl  # noqa: E402
+
 _wdb = _P(_tf.mkdtemp()) / "w.db"
 _orig_wdb = _wl.DB_PATH
 _wl.DB_PATH = _wdb
@@ -114,7 +120,8 @@ finally:
     _wl.DB_PATH = _orig_wdb
 
 # --- query-type allow-list matches the sidebar/panes
-from fingerprint.web.app import ALLOWED_QUERY_TYPES       # noqa: E402
+from fingerprint.web.app import ALLOWED_QUERY_TYPES  # noqa: E402
+
 check("allow-list covers every pane type",
       {"username", "email", "phone", "name", "address", "domain", "ip"} <= ALLOWED_QUERY_TYPES,
       ALLOWED_QUERY_TYPES)

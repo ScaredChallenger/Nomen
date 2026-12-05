@@ -153,6 +153,7 @@ check("content is array of text objects", isinstance(by_id[10].get("result", {})
 
 # direct module import sanity (offline paths)
 from fingerprint import mcp_server  # noqa: E402
+
 check("graph degrade via module fn", isinstance(mcp_server._graph_neighbours("n1", 1), dict))
 check("empty query rejected", mcp_server._resolve("", "username") == {"error": "query must be a non-empty string"})
 check("bad qtype defaults", mcp_server._resolve("x", "bogus")["query_type"] == "username")
