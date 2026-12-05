@@ -48,6 +48,8 @@ else:
 TEMPLATES_DIR = APP_DIR / "templates"
 STATIC_DIR = APP_DIR / "static"
 
+ROOT = Path(__file__).resolve().parents[2]
+
 ALLOWED_QUERY_TYPES = {"username", "email", "phone", "name", "people", "address", "map", "domain", "data", "ip", "ipaddress"}
 
 app = FastAPI(
@@ -738,7 +740,7 @@ async def api_batch_cancel(job_id: str) -> JSONResponse:
 async def api_batch_export(job_id: str) -> Response:
     from fastapi.responses import PlainTextResponse
     from fingerprint import batch
-    path = str(Path("data") / f"batch-{job_id}.csv")
+    path = str(ROOT / "data" / f"batch-{job_id}.csv")
     try:
         batch.export_csv(job_id, path)
         body = Path(path).read_text(encoding="utf-8")
@@ -837,7 +839,7 @@ async def api_bundle(
 
     if type not in ALLOWED_QUERY_TYPES:
         return JSONResponse({"error": f"unknown query type {type!r}"}, status_code=422)
-    out = Path("data") / f"bundle-{int(time.time())}.zip"
+    out = ROOT / "data" / f"bundle-{int(time.time())}.zip"
     try:
         async with Searcher(query_type=type) as searcher:
             job = await searcher.search_blocking(q)
