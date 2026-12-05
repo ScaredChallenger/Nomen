@@ -7,7 +7,7 @@ Self-hosted identity intelligence (OSINT) dashboard + CLI. Python package import
 Setup from repo root:
 ```
 python -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -e ".[dev]"
 ```
 Equivalent one-shot: `./install.sh` (Linux/macOS) or `install.bat` (Windows).
 
@@ -17,7 +17,7 @@ Start the dashboard:
 ```
 Or `./run.sh` / `run.bat` (uses `.venv/bin/python` if present).
 
-Optional extras (not required): `pip install playwright && playwright install chromium` (Tier 2 JS-rendered platforms), `pip install python-whois` (richer domain WHOIS). Code degrades gracefully without them.
+Optional extras (not required): `pip install -e ".[js]"` (Tier 2 JS-rendered platforms), `pip install -e ".[whois]"` (richer domain WHOIS). Code degrades gracefully without them.
 
 ## Build & test
 
@@ -34,18 +34,39 @@ Verify a file compiles:
 .venv/bin/python -m py_compile <file>
 ```
 
-Exit code 0 = all checks passed; 1 = failures. Full suite: 13 files, 440 checks.
+Exit code 0 = all checks passed; 1 = failures.
+
+## Lint & format
+
+Ruff is the linter and import sorter (installed from the `dev` extra). Import
+blocks must be sorted — an unsorted import is a review failure. Fix before
+committing:
+
+```
+.venv/bin/ruff check --select I --fix fingerprint/ tests/
+```
+
+Add `--diff` instead of `--fix` to preview. `ruff check` with no arguments runs
+the full default rule set.
+
+Do not run `ruff format` over the tree. It has never been applied here and
+would rewrite ~108 files, burying the real change in noise. Match the
+surrounding style of the module you are editing instead. Only run it on a file
+you are creating from scratch, and only if the operator asks.
 
 ## Conventions
 
 - Every module starts with `from __future__ import annotations`.
-- Shared constants live in `fingerprint/constants.py`: `USER_AGENT`, `DEFAULT_TIMEOUT` (15.0), `DEFAULT_HTTP_TIMEOUT` (10.0). Do not redeclare these locally.
+- Shared constants live in `fingerprint/constants.py`: `USER_AGENT`, `DEFAULT_TIMEOUT`, `DEFAULT_HTTP_TIMEOUT`. Do not redeclare these locally.
 - `client.py` keeps its own `USER_AGENT = "Fingerprint/0.1.0 ..."` (different string, purpose-specific — leave it untouched).
 - SSRF guard: `is_private_target(host)` from `fingerprint.client` — apply before any outbound network sink.
 - Errors: sanitized responses, `logging.getLogger("nomen")` server-side, HTTP 400 for `ValueError`, 500 otherwise (see `_err()` in `fingerprint/web/app.py`).
 - Runtime data goes in `data/` (databases, settings, watchlist, batch jobs, OPSEC ledger). Never commit `data/` or `.env` (both gitignored).
 - Tests insert repo root into `sys.path` and import `fingerprint.*` directly.
-- Commit style: conventional commits, lowercased, ≤50-char title.
+- Imports are sorted by ruff (`I` rule) in both `fingerprint/` and `tests/`.
+- Commit style: conventional commits, lowercased, ≤50-char title. Maintenance
+  work (import sorting, whitespace, config tweaks) uses `chore:`; `style:` is
+  reserved for actual code style changes.
 
 ## Pitfalls
 
