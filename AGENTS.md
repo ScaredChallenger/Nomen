@@ -54,3 +54,11 @@ Exit code 0 = all checks passed; 1 = failures. Full suite: 13 files, 440 checks.
 - Server binds `127.0.0.1` only (localhost, single-operator). Do not expose behind a reverse proxy without adding auth.
 - `.env` holds optional tokens (`GITHUB_TOKEN`, `GMAIL_OAUTH_TOKEN`, `GRAMMARLY_API_KEY`, `LINKEDIN_*`). Copy `.env.example` to `.env`; never commit `.env`.
 - `data/` is created at runtime and gitignored — do not hand-edit generated databases.
+
+## Trust boundary
+
+The server binds `127.0.0.1` only (localhost, single-operator). There is no
+login, session, or access control. Any user or process on the same machine can
+reach `127.0.0.1:8123`, and a site the operator visits can send requests to
+`localhost:8123` from the browser. Do not expose the port behind a reverse
+proxy without adding authentication in front.
