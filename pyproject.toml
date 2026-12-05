@@ -35,6 +35,7 @@ desktop = [
     "winshell>=0.6; sys_platform == 'win32'",
     "pillow>=10.0",
 ]
+dev = ["ruff"]
 
 [project.scripts]
 nomen = "fingerprint.nomen_cli:main"
