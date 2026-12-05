@@ -35,8 +35,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "data"
+from fingerprint.constants import DATA_DIR
+
 DB_PATH = DATA_DIR / "watchlist.db"
 
 PROTOCOL_VERSION = "2024-11-05"

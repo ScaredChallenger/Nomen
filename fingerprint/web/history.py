@@ -9,7 +9,9 @@ from typing import Any
 # Anchored to the repo root: the old CWD-relative name silently created a second
 # database (with its own empty history) whenever the server was started from
 # anywhere but the project directory.
-DB_PATH = str(Path(__file__).resolve().parents[2] / "fingerprint_history.db")
+from fingerprint.constants import ROOT_DIR
+
+DB_PATH = str(ROOT_DIR / "fingerprint_history.db")
 
 # Query types the UI can filter on; anything else is legacy junk.
 KNOWN_QUERY_TYPES = {"username", "email", "phone", "name", "people", "address", "map", "domain", "data", "ip", "ipaddress"}

@@ -39,10 +39,9 @@ from pathlib import Path
 from typing import Any
 
 from fingerprint.searcher import Searcher
-from fingerprint.constants import DEFAULT_TIMEOUT
+from fingerprint.constants import DATA_DIR, DEFAULT_TIMEOUT
 
-ROOT = Path(__file__).resolve().parents[1]
-DB_PATH = ROOT / "data" / "batch.db"
+DB_PATH = DATA_DIR / "batch.db"
 
 MAX_ITEMS = 200
 

@@ -13,11 +13,10 @@ import json
 import logging
 import os
 import socket
-import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import AsyncIterator
+from collections.abc import AsyncIterator
 
 import uvicorn
 from fastapi import Body, FastAPI, HTTPException, Request, Query
@@ -27,7 +26,12 @@ from fastapi.templating import Jinja2Templates
 from sse_starlette.sse import EventSourceResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from fingerprint.client import FingerprintClient, new_client, is_private_target
+from fingerprint.constants import (
+    DATA_DIR, ROOT_DIR, TEMPLATES_DIR, STATIC_DIR
+)
+
+ROOT = ROOT_DIR
+from fingerprint.client import new_client, is_private_target
 from fingerprint.models import SearchResult
 from fingerprint.registry import TIER1_PLATFORM_IDS, TIER2_PLATFORM_IDS, get_platform
 from fingerprint.searcher import Searcher
@@ -38,17 +42,6 @@ from fingerprint.web.settings import load_settings, save_settings, apply_env
 from fingerprint import graph as graph_mod
 from fingerprint import evidence as evidence_mod
 from fingerprint.auth_loader import load_auth_tokens  # Load .env / vault tokens before search
-
-# In a PyInstaller one-file build the package lives under sys._MEIPASS; anchor
-# templates/static there so the frozen app finds its assets.
-if getattr(sys, "frozen", False):
-    APP_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "fingerprint" / "web"
-else:
-    APP_DIR = Path(__file__).resolve().parent
-TEMPLATES_DIR = APP_DIR / "templates"
-STATIC_DIR = APP_DIR / "static"
-
-ROOT = Path(__file__).resolve().parents[2]
 
 ALLOWED_QUERY_TYPES = {"username", "email", "phone", "name", "people", "address", "map", "domain", "data", "ip", "ipaddress"}
 
@@ -758,7 +751,7 @@ async def api_batch_cancel(job_id: str) -> JSONResponse:
 async def api_batch_export(job_id: str) -> Response:
     from fastapi.responses import PlainTextResponse
     from fingerprint import batch
-    path = str(ROOT / "data" / f"batch-{job_id}.csv")
+    path = str(DATA_DIR / f"batch-{job_id}.csv")
     try:
         batch.export_csv(job_id, path)
         body = Path(path).read_text(encoding="utf-8")
@@ -857,7 +850,7 @@ async def api_bundle(
 
     if type not in ALLOWED_QUERY_TYPES:
         return JSONResponse({"error": f"unknown query type {type!r}"}, status_code=422)
-    out = ROOT / "data" / f"bundle-{int(time.time())}.zip"
+    out = DATA_DIR / f"bundle-{int(time.time())}.zip"
     try:
         async with Searcher(query_type=type) as searcher:
             job = await searcher.search_blocking(q)

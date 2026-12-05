@@ -22,13 +22,11 @@ from pathlib import Path
 
 import httpx
 
-from fingerprint.constants import USER_AGENT, DEFAULT_HTTP_TIMEOUT
+from fingerprint.constants import DATA_DIR, USER_AGENT, DEFAULT_HTTP_TIMEOUT
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data"
-DATA.mkdir(parents=True, exist_ok=True)
-CONFIG_PATH = DATA / "alerts.json"
-STATE_PATH = DATA / "alerts_state.json"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+CONFIG_PATH = DATA_DIR / "alerts.json"
+STATE_PATH = DATA_DIR / "alerts_state.json"
 
 NTFX_BASE = "https://ntfy.sh"
 

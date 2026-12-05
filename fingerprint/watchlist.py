@@ -42,8 +42,9 @@ from pathlib import Path
 from fingerprint.models import SearchResult
 from fingerprint.searcher import Searcher
 
-ROOT = Path(__file__).resolve().parents[1]
-DB_PATH = ROOT / "data" / "watchlist.db"
+from fingerprint.constants import DATA_DIR
+
+DB_PATH = DATA_DIR / "watchlist.db"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS targets (

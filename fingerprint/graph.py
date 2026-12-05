@@ -31,7 +31,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-DB_PATH = str(Path(__file__).resolve().parents[1] / "data" / "graph.db")
+from fingerprint.constants import DATA_DIR
+
+DB_PATH = str(DATA_DIR / "graph.db")
 
 KINDS = {"username", "email", "phone", "name", "domain", "ip", "url", "platform", "asn"}
 
