@@ -38,8 +38,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fingerprint.searcher import Searcher
 from fingerprint.constants import DATA_DIR, DEFAULT_TIMEOUT
+from fingerprint.searcher import Searcher
 
 DB_PATH = DATA_DIR / "batch.db"
 

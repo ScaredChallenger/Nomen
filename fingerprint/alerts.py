@@ -22,7 +22,7 @@ from pathlib import Path
 
 import httpx
 
-from fingerprint.constants import DATA_DIR, USER_AGENT, DEFAULT_HTTP_TIMEOUT
+from fingerprint.constants import DATA_DIR, DEFAULT_HTTP_TIMEOUT, USER_AGENT
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 CONFIG_PATH = DATA_DIR / "alerts.json"

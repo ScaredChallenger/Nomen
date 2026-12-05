@@ -37,13 +37,13 @@ Public fields:
 from __future__ import annotations
 
 import asyncio
-import socket
 import re
+import socket
 import time
-from functools import lru_cache
-from urllib.parse import urlparse
 from datetime import datetime, timezone
+from functools import lru_cache
 from typing import Any
+from urllib.parse import urlparse
 
 from fingerprint.sources.crtsh import subdomains as _crtsh_subdomains
 from fingerprint.sources.favicon import fingerprint as _favicon_fingerprint

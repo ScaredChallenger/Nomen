@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from fingerprint.checkers.base import AbstractBaseChecker, _safe_int, _first_match
+from fingerprint.checkers.base import AbstractBaseChecker, _first_match, _safe_int
 from fingerprint.models import ProfileFields, SearchResult
 
 

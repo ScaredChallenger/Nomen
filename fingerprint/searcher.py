@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-from urllib.parse import urlparse
 from datetime import datetime, timezone
 from typing import Any, AsyncIterator
+from urllib.parse import urlparse
 
 from fingerprint.client import FingerprintClient
-from fingerprint.models import SearchJob, SearchResult, Platform
+from fingerprint.models import Platform, SearchJob, SearchResult
 from fingerprint.registry import get_checker_class
 
 
@@ -51,7 +51,11 @@ class Searcher:
 
     def _platforms_to_run(self) -> list[Platform]:
         """Return the list of platforms to search — filtered by query type."""
-        from fingerprint.registry import PLATFORMS, TIER1_PLATFORM_IDS, TIER2_PLATFORM_IDS
+        from fingerprint.registry import (
+            PLATFORMS,
+            TIER1_PLATFORM_IDS,
+            TIER2_PLATFORM_IDS,
+        )
 
         # Query-type-specific paths: email and phone each run their own checkers.
         if self._query_type == "email":

@@ -16,11 +16,11 @@ import json
 import sys
 from typing import Any, Sequence
 
-from fingerprint.client import FingerprintClient, new_client
 from fingerprint import evidence as evidence_mod
+from fingerprint.client import FingerprintClient, new_client
+from fingerprint.constants import DEFAULT_TIMEOUT
 from fingerprint.report import build_bundle
 from fingerprint.searcher import Searcher
-from fingerprint.constants import DEFAULT_TIMEOUT
 
 
 def _entity(result: Any) -> dict[str, Any]:
@@ -94,7 +94,9 @@ async def _resolve(args: argparse.Namespace) -> int:
 
 def _watch(args: argparse.Namespace) -> int:
     try:
-        from fingerprint import watchlist  # Lane E; absent until the integrator lands it
+        from fingerprint import (
+            watchlist,  # Lane E; absent until the integrator lands it
+        )
     except Exception as e:
         print(
             f"error: watch backend unavailable (fingerprint.watchlist not importable: {e!r})",

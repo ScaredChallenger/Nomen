@@ -11,7 +11,6 @@ appear in recent public events; profiles without a public email return none.
 from __future__ import annotations
 
 import asyncio
-
 import re
 import urllib.parse
 from datetime import datetime, timezone
@@ -20,6 +19,7 @@ from typing import Any
 import httpx
 
 from fingerprint.constants import USER_AGENT
+
 API = "https://api.github.com"
 HTML = "https://github.com"
 

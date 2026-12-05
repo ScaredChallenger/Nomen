@@ -8,8 +8,8 @@ from typing import Any
 
 import httpx
 
-from fingerprint.egress_router import EgressRouter
 from fingerprint.constants import DEFAULT_TIMEOUT
+from fingerprint.egress_router import EgressRouter
 
 USER_AGENT = "Fingerprint/0.1.0 (personal OSINT tool; contact: researcher@example.com)"
 

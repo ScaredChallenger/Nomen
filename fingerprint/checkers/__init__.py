@@ -1,74 +1,73 @@
 """Checker package — imports all checkers and registers them."""
 
-from fingerprint.checkers.base import AbstractBaseChecker
-from fingerprint.registry import register_checker
-
-# Import each checker to trigger registration
-from fingerprint.checkers.github import GitHubChecker  # noqa: F401
-from fingerprint.checkers.bluesky import BlueskyChecker  # noqa: F401
-from fingerprint.checkers.reddit import RedditChecker  # noqa: F401
-from fingerprint.checkers.medium import MediumChecker  # noqa: F401
-from fingerprint.checkers.devto import DevToChecker  # noqa: F401
-from fingerprint.checkers.twitch import TwitchChecker  # noqa: F401
-from fingerprint.checkers.youtube import YouTubeChecker  # noqa: F401
-from fingerprint.checkers.steam import SteamChecker  # noqa: F401
-from fingerprint.checkers.soundcloud import SoundCloudChecker  # noqa: F401
-from fingerprint.checkers.behance import BehanceChecker  # noqa: F401
-from fingerprint.checkers.vimeo import VimeoChecker  # noqa: F401
-from fingerprint.checkers.linktree import LinktreeChecker  # noqa: F401
-from fingerprint.checkers.carrd import CarrdChecker  # noqa: F401
-from fingerprint.checkers.domain import DomainChecker  # noqa: F401
-from fingerprint.checkers.gitlab import GitLabChecker  # noqa: F401
-from fingerprint.checkers.hashnode import HashnodeChecker  # noqa: F401
-from fingerprint.checkers.substack import SubstackChecker  # noqa: F401
-from fingerprint.checkers.dribbble import DribbbleChecker  # noqa: F401
-from fingerprint.checkers.artstation import ArtStationChecker  # noqa: F401
-from fingerprint.checkers.deviantart import DeviantArtChecker  # noqa: F401
-from fingerprint.checkers.goodreads import GoodreadsChecker  # noqa: F401
-from fingerprint.checkers.lastfm import LastFMChecker  # noqa: F401
-from fingerprint.checkers.tumblr import TumblrChecker  # noqa: F401
-from fingerprint.checkers.flipboard import FlipboardChecker  # noqa: F401
-from fingerprint.checkers.tripadvisor import TripAdvisorChecker  # noqa: F401
-from fingerprint.checkers.patreon import PatreonChecker  # noqa: F401
-from fingerprint.checkers.pixiv import PixivChecker  # noqa: F401
-from fingerprint.checkers.wordpress import WordPressChecker  # noqa: F401
-from fingerprint.checkers.strava import StravaChecker  # noqa: F401
-from fingerprint.checkers.mixcloud import MixcloudChecker  # noqa: F401
-from fingerprint.checkers.gamejolt import GameJoltChecker  # noqa: F401
-from fingerprint.checkers.discogs import DiscogsChecker  # noqa: F401
-from fingerprint.checkers.bandcamp import BandcampChecker  # noqa: F401
-from fingerprint.checkers.blogger import BloggerChecker  # noqa: F401
-from fingerprint.checkers.itchio import ItchIOChecker  # noqa: F401
-from fingerprint.checkers.somethingawful import SomethingAwfulChecker  # noqa: F401
-from fingerprint.checkers.email import EmailChecker  # noqa: F401
-from fingerprint.checkers.phone import PhoneChecker  # noqa: F401
-from fingerprint.checkers.people import PeopleChecker  # noqa: F401
 from fingerprint.checkers.address import AddressChecker  # noqa: F401
+from fingerprint.checkers.artstation import ArtStationChecker  # noqa: F401
+from fingerprint.checkers.bandcamp import BandcampChecker  # noqa: F401
+from fingerprint.checkers.base import AbstractBaseChecker
+from fingerprint.checkers.behance import BehanceChecker  # noqa: F401
+from fingerprint.checkers.blogger import BloggerChecker  # noqa: F401
+from fingerprint.checkers.bluesky import BlueskyChecker  # noqa: F401
+from fingerprint.checkers.carrd import CarrdChecker  # noqa: F401
+from fingerprint.checkers.deviantart import DeviantArtChecker  # noqa: F401
+from fingerprint.checkers.devto import DevToChecker  # noqa: F401
+from fingerprint.checkers.discogs import DiscogsChecker  # noqa: F401
+from fingerprint.checkers.domain import DomainChecker  # noqa: F401
 from fingerprint.checkers.domain_data import DomainDataChecker  # noqa: F401
-from fingerprint.checkers.ip import IPChecker  # noqa: F401
+from fingerprint.checkers.dribbble import DribbbleChecker  # noqa: F401
+from fingerprint.checkers.email import EmailChecker  # noqa: F401
+from fingerprint.checkers.email_probes.adobe import AdobeChecker  # noqa: F401
+from fingerprint.checkers.email_probes.duolingo import DuolingoChecker  # noqa: F401
+from fingerprint.checkers.email_probes.freelancer import FreelancerChecker  # noqa: F401
+from fingerprint.checkers.email_probes.lastpass import LastPassChecker  # noqa: F401
+from fingerprint.checkers.email_probes.mailru import MailRuChecker  # noqa: F401
 
 # Email probes — per-platform account-existence checkers (email pipeline).
 # Only endpoints with a live, verified registered-vs-free differential are kept;
 # probes whose upstream endpoint died (gmail, github, pinterest, patreon, docker,
 # strava, instagram, facebook, eventbrite, yandex) were removed 2026-11.
 from fingerprint.checkers.email_probes.microsoft import MicrosoftChecker  # noqa: F401
-from fingerprint.checkers.email_probes.adobe import AdobeChecker  # noqa: F401
 from fingerprint.checkers.email_probes.spotify import SpotifyChecker  # noqa: F401
-from fingerprint.checkers.email_probes.duolingo import DuolingoChecker  # noqa: F401
-from fingerprint.checkers.email_probes.mailru import MailRuChecker  # noqa: F401
 from fingerprint.checkers.email_probes.twitter import TwitterEmailChecker  # noqa: F401
-from fingerprint.checkers.email_probes.lastpass import LastPassChecker  # noqa: F401
-from fingerprint.checkers.email_probes.freelancer import FreelancerChecker  # noqa: F401
+from fingerprint.checkers.flipboard import FlipboardChecker  # noqa: F401
+from fingerprint.checkers.gamejolt import GameJoltChecker  # noqa: F401
 
+# Import each checker to trigger registration
+from fingerprint.checkers.github import GitHubChecker  # noqa: F401
+from fingerprint.checkers.gitlab import GitLabChecker  # noqa: F401
+from fingerprint.checkers.goodreads import GoodreadsChecker  # noqa: F401
+from fingerprint.checkers.hashnode import HashnodeChecker  # noqa: F401
+from fingerprint.checkers.ip import IPChecker  # noqa: F401
+from fingerprint.checkers.itchio import ItchIOChecker  # noqa: F401
+from fingerprint.checkers.lastfm import LastFMChecker  # noqa: F401
+from fingerprint.checkers.linktree import LinktreeChecker  # noqa: F401
+from fingerprint.checkers.medium import MediumChecker  # noqa: F401
+from fingerprint.checkers.mixcloud import MixcloudChecker  # noqa: F401
+from fingerprint.checkers.patreon import PatreonChecker  # noqa: F401
+from fingerprint.checkers.people import PeopleChecker  # noqa: F401
+from fingerprint.checkers.phone import PhoneChecker  # noqa: F401
+from fingerprint.checkers.pixiv import PixivChecker  # noqa: F401
+from fingerprint.checkers.reddit import RedditChecker  # noqa: F401
+from fingerprint.checkers.somethingawful import SomethingAwfulChecker  # noqa: F401
+from fingerprint.checkers.soundcloud import SoundCloudChecker  # noqa: F401
+from fingerprint.checkers.steam import SteamChecker  # noqa: F401
+from fingerprint.checkers.strava import StravaChecker  # noqa: F401
+from fingerprint.checkers.substack import SubstackChecker  # noqa: F401
 
 # Tier 2 checkers — JS-rendered, separate file, opt-in via --platforms
 from fingerprint.checkers.tier2 import (  # noqa: E402
-    TwitterXChecker,
-    InstagramChecker,
-    TikTokChecker,
-    LinkedInChecker,
     FacebookChecker,
+    InstagramChecker,
+    LinkedInChecker,
+    TikTokChecker,
+    TwitterXChecker,
 )
+from fingerprint.checkers.tripadvisor import TripAdvisorChecker  # noqa: F401
+from fingerprint.checkers.tumblr import TumblrChecker  # noqa: F401
+from fingerprint.checkers.twitch import TwitchChecker  # noqa: F401
+from fingerprint.checkers.vimeo import VimeoChecker  # noqa: F401
+from fingerprint.checkers.wordpress import WordPressChecker  # noqa: F401
+from fingerprint.checkers.youtube import YouTubeChecker  # noqa: F401
+from fingerprint.registry import register_checker
 
 # Register each checker class with its platform ID
 register_checker(GitHubChecker.platform_id)(GitHubChecker)

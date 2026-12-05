@@ -21,6 +21,7 @@ from typing import Any
 import httpx
 
 from fingerprint.constants import USER_AGENT
+
 KEYSERVERS = [
     "https://keys.openpgp.org/pks/lookup",
     "https://keyserver.ubuntu.com/pks/lookup",

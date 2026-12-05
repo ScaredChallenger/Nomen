@@ -13,7 +13,6 @@ from typing import Any
 # Platform dataclass (re-declared here to keep registry.py self-contained;
 # imported from models.py by the rest of the package).
 # ---------------------------------------------------------------------------
-
 from fingerprint.models import Platform as _Platform
 
 Platform = _Platform

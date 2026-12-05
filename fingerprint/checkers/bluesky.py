@@ -79,8 +79,8 @@ class BlueskyChecker(AbstractBaseChecker):
 
         Returns PDS URL or None if DNS doesn't respond / record not found.
         """
-        import dns.resolver
         import dns.exception
+        import dns.resolver
 
         try:
             answers = await asyncio.to_thread(

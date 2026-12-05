@@ -14,34 +14,39 @@ import logging
 import os
 import socket
 import time
+from collections.abc import AsyncIterator
 from datetime import datetime, timezone
 from pathlib import Path
-from collections.abc import AsyncIterator
 
 import uvicorn
-from fastapi import Body, FastAPI, HTTPException, Request, Query
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sse_starlette.sse import EventSourceResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from fingerprint.constants import (
-    DATA_DIR, ROOT_DIR, TEMPLATES_DIR, STATIC_DIR
-)
+from fingerprint.constants import DATA_DIR, ROOT_DIR, STATIC_DIR, TEMPLATES_DIR
 
 ROOT = ROOT_DIR
-from fingerprint.client import new_client, is_private_target
+from fingerprint import evidence as evidence_mod
+from fingerprint import graph as graph_mod
+from fingerprint.auth_loader import (
+    load_auth_tokens,  # Load .env / vault tokens before search
+)
+from fingerprint.client import is_private_target, new_client
 from fingerprint.models import SearchResult
 from fingerprint.registry import TIER1_PLATFORM_IDS, TIER2_PLATFORM_IDS, get_platform
 from fingerprint.searcher import Searcher
 from fingerprint.web.history import (
-    log_search, get_recent, list_searches, delete_search, clear_history, history_counts,
+    clear_history,
+    delete_search,
+    get_recent,
+    history_counts,
+    list_searches,
+    log_search,
 )
-from fingerprint.web.settings import load_settings, save_settings, apply_env
-from fingerprint import graph as graph_mod
-from fingerprint import evidence as evidence_mod
-from fingerprint.auth_loader import load_auth_tokens  # Load .env / vault tokens before search
+from fingerprint.web.settings import apply_env, load_settings, save_settings
 
 ALLOWED_QUERY_TYPES = {"username", "email", "phone", "name", "people", "address", "map", "domain", "data", "ip", "ipaddress"}
 
@@ -476,6 +481,7 @@ async def api_netblock(ip: str = Query(...), limit: int = Query(default=32, ge=1
     try:
         import ipaddress
         import socket
+
         from fingerprint.sources import netblock
         target = ip.strip()
         if is_private_target(target):
@@ -520,8 +526,8 @@ async def api_patterns(first: str = Query(...), last: str = Query(...), domain: 
 async def api_trust(platform: str = Query(...), username: str = Query(...)) -> JSONResponse:
     try:
         import fingerprint.checkers  # noqa: F401  (registers every checker)
-        from fingerprint.registry import get_checker_class
         from fingerprint import scoring
+        from fingerprint.registry import get_checker_class
         checker = get_checker_class(platform)()
         result = await checker.check(username)
         profile = result.profile.to_dict() if result.profile else {}
@@ -750,6 +756,7 @@ async def api_batch_cancel(job_id: str) -> JSONResponse:
 @app.get("/api/batch/{job_id}/export")
 async def api_batch_export(job_id: str) -> Response:
     from fastapi.responses import PlainTextResponse
+
     from fingerprint import batch
     path = str(DATA_DIR / f"batch-{job_id}.csv")
     try:
@@ -844,6 +851,7 @@ async def api_bundle(
 ) -> Response:
     """Re-run a query server-side and return the reproducible evidence zip."""
     from fastapi.responses import FileResponse
+
     from fingerprint import evidence as evidence_mod
     from fingerprint.report import build_bundle
     from fingerprint.searcher import Searcher

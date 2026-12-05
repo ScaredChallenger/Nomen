@@ -39,10 +39,9 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from fingerprint.constants import DATA_DIR
 from fingerprint.models import SearchResult
 from fingerprint.searcher import Searcher
-
-from fingerprint.constants import DATA_DIR
 
 DB_PATH = DATA_DIR / "watchlist.db"
 

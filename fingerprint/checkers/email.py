@@ -34,11 +34,11 @@ ProfileFields.extra holds per-source aggregation.
 from __future__ import annotations
 
 import hashlib
+import os
 from typing import Any
 
 from fingerprint.checkers.base import AbstractBaseChecker
 from fingerprint.models import ProfileFields, SearchResult
-import os
 
 
 class EmailChecker(AbstractBaseChecker):
