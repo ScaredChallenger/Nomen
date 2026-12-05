@@ -25,6 +25,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sse_starlette.sse import EventSourceResponse
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from fingerprint.client import FingerprintClient, new_client, is_private_target
 from fingerprint.models import SearchResult
@@ -54,6 +55,29 @@ app = FastAPI(
     description="Search public profiles across platforms",
     version="0.1.0",
 )
+
+# CSRF middleware: reject cross-origin state-changing requests. Single-operator
+# localhost app — Origin must match the bound host/port; absent Origin is
+# allowed so CLI/curl/programmatic clients keep working. Read-only methods
+# (GET/HEAD/OPTIONS) are not checked.
+_ALLOWED_ORIGINS = {"http://127.0.0.1:8123", "http://localhost:8123"}
+
+
+def _is_state_changing(method: str) -> bool:
+    return method.upper() in {"POST", "PUT", "PATCH", "DELETE"}
+
+
+class _CsrfMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        if not _is_state_changing(request.method):
+            return await call_next(request)
+        origin = request.headers.get("origin")
+        if origin is not None and origin not in _ALLOWED_ORIGINS:
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        return await call_next(request)
+
+
+app.add_middleware(_CsrfMiddleware)
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
