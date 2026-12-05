@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import os
 import sys
-import winshell
 from pathlib import Path
+
+import winshell
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent

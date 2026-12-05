@@ -1,7 +1,7 @@
 """Batch lane — run one search query across many items, persisted in SQLite.
 
 Public API:
-    submit(items, query_type="username", concurrency=3, timeout=15.0, pacing_s=2.0)
+    submit(items, query_type="username", concurrency=3, timeout=DEFAULT_TIMEOUT, pacing_s=2.0)
         -> {"job_id", "count"}
     status(job_id) -> {"job_id","query_type","state","total","done","hits",
                        "started_at","finished_at","items":[...]} or None
@@ -38,10 +38,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from fingerprint.constants import DATA_DIR, DEFAULT_TIMEOUT
 from fingerprint.searcher import Searcher
 
-ROOT = Path(__file__).resolve().parents[1]
-DB_PATH = ROOT / "data" / "batch.db"
+DB_PATH = DATA_DIR / "batch.db"
 
 MAX_ITEMS = 200
 
@@ -122,7 +122,7 @@ def submit(
     items: list[str],
     query_type: str = "username",
     concurrency: int = 3,
-    timeout: float = 15.0,
+    timeout: float = DEFAULT_TIMEOUT,
     pacing_s: float = 2.0,
 ) -> dict[str, Any]:
     """Create a batch job and start its sweep. Raises ValueError on a bad type."""
@@ -131,6 +131,8 @@ def submit(
             f"unknown query_type {query_type!r}; use one of {sorted(ALLOWED_TYPES)}"
         )
     cleaned = _clean_items(items)
+    # Clamp operator-controlled pacing so a form can't disable rate limiting.
+    pacing_s = min(60.0, max(0.0, float(pacing_s)))
     job_id = uuid.uuid4().hex
     now = _ts()
     _ensure_schema()
@@ -225,6 +227,16 @@ async def _process(
     query_type: str,
 ) -> None:
     try:
+        # OPSEC cooldown — skip burned targets instead of searching them
+        try:
+            from fingerprint.opsec import EgressManager
+
+            if EgressManager().is_burned("operator", query):
+                _set_item_done(item_id, 0, 0, [])
+                return
+        except Exception:
+            # OPSEC check failure must not block the sweep
+            pass
         async with sem:
             if cancel.is_set():
                 _set_item_state(item_id, "cancelled")

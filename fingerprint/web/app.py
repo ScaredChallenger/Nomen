@@ -10,41 +10,43 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import logging
 import os
 import socket
-import sys
 import time
+from collections.abc import AsyncIterator
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import AsyncIterator
 
 import uvicorn
-from fastapi import Body, FastAPI, HTTPException, Request, Query
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sse_starlette.sse import EventSourceResponse
+from starlette.middleware.base import BaseHTTPMiddleware
 
-from fingerprint.client import FingerprintClient, new_client
+from fingerprint.constants import DATA_DIR, ROOT_DIR, STATIC_DIR, TEMPLATES_DIR
+
+ROOT = ROOT_DIR
+from fingerprint import evidence as evidence_mod
+from fingerprint import graph as graph_mod
+from fingerprint.auth_loader import (
+    load_auth_tokens,  # Load .env / vault tokens before search
+)
+from fingerprint.client import is_private_target, new_client
 from fingerprint.models import SearchResult
 from fingerprint.registry import TIER1_PLATFORM_IDS, TIER2_PLATFORM_IDS, get_platform
 from fingerprint.searcher import Searcher
 from fingerprint.web.history import (
-    log_search, get_recent, list_searches, delete_search, clear_history, history_counts,
+    clear_history,
+    delete_search,
+    get_recent,
+    history_counts,
+    list_searches,
+    log_search,
 )
-from fingerprint.web.settings import load_settings, save_settings, apply_env
-from fingerprint import graph as graph_mod
-from fingerprint import evidence as evidence_mod
-from fingerprint.auth_loader import load_auth_tokens  # Load .env / vault tokens before search
-
-# In a PyInstaller one-file build the package lives under sys._MEIPASS; anchor
-# templates/static there so the frozen app finds its assets.
-if getattr(sys, "frozen", False):
-    APP_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "fingerprint" / "web"
-else:
-    APP_DIR = Path(__file__).resolve().parent
-TEMPLATES_DIR = APP_DIR / "templates"
-STATIC_DIR = APP_DIR / "static"
+from fingerprint.web.settings import apply_env, load_settings, save_settings
 
 ALLOWED_QUERY_TYPES = {"username", "email", "phone", "name", "people", "address", "map", "domain", "data", "ip", "ipaddress"}
 
@@ -54,8 +56,64 @@ app = FastAPI(
     version="0.1.0",
 )
 
+# CSRF middleware: reject cross-origin state-changing requests. Single-operator
+# localhost app — Origin must match the bound host/port; absent Origin is
+# allowed so CLI/curl/programmatic clients keep working. Read-only methods
+# (GET/HEAD/OPTIONS) are not checked.
+_ALLOWED_ORIGINS = {"http://127.0.0.1:8123", "http://localhost:8123"}
+
+
+def _is_state_changing(method: str) -> bool:
+    return method.upper() in {"POST", "PUT", "PATCH", "DELETE"}
+
+
+class _CsrfMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        if not _is_state_changing(request.method):
+            return await call_next(request)
+        origin = request.headers.get("origin")
+        if origin is not None and origin not in _ALLOWED_ORIGINS:
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        return await call_next(request)
+
+
+app.add_middleware(_CsrfMiddleware)
+
+
+# Security headers on every response.
+@app.middleware("http")
+async def _security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: https:; "
+        "connect-src 'self';"
+    )
+    return response
+
+
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
+
+_LOG = logging.getLogger("nomen")
+
+_opsec_mgr = None
+
+
+def _opsec():
+    """Lazily-created OPSEC manager (file I/O + SQLite, so not at import time)."""
+    global _opsec_mgr
+    if _opsec_mgr is None:
+        from fingerprint.opsec import EgressManager
+
+        _opsec_mgr = EgressManager()
+    return _opsec_mgr
+
 
 # Load auth tokens (.env file or existing env vars) before first search.
 # This enables gmail_people and grammarly_license stubs to become live
@@ -285,6 +343,16 @@ async def stream(
             detail=f"Unknown query type '{type}'. Use one of: {', '.join(sorted(ALLOWED_QUERY_TYPES))}.",
         )
 
+    # OPSEC cooldown — refuse to search a burned target
+    try:
+        if _opsec().is_burned("operator", q):
+            raise HTTPException(status_code=429, detail="target is under cooldown")
+    except HTTPException:
+        raise
+    except Exception:
+        # OPSEC check failure must not block searches
+        pass
+
     saved = load_settings()
     timeout = timeout or float(saved["timeout"])
     concurrency = concurrency or int(saved["concurrency"])
@@ -328,7 +396,17 @@ def _pick_port(start: int = 8123) -> int:
 # ---------------------------------------------------------------------------
 
 def _err(exc: Exception) -> JSONResponse:
-    return JSONResponse({"error": f"{type(exc).__name__}: {exc}"}, status_code=200)
+    """Log the real exception server-side; return a sanitized response to the client.
+
+    ValueError (bad input) -> HTTP 400. Anything else -> HTTP 500. The body never
+    leaks type(exc).__name__ or the raw exception text.
+    """
+    status_code = 400 if isinstance(exc, ValueError) else 500
+    _LOG.exception("request failed: %s: %s", type(exc).__name__, exc)
+    return JSONResponse(
+        {"error": "bad request" if status_code == 400 else "internal error"},
+        status_code=status_code,
+    )
 
 
 @app.get("/api/sources/pgp")
@@ -357,6 +435,8 @@ async def api_github(name: str = Query(default=""), org: str = Query(default="")
 @app.get("/api/sources/orgchart")
 async def api_orgchart(domain: str = Query(...), org: str = Query(default="")) -> JSONResponse:
     try:
+        if is_private_target(domain):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import orgchart
         return JSONResponse(await orgchart.build(domain, github_org=org or None))
     except Exception as exc:
@@ -366,6 +446,8 @@ async def api_orgchart(domain: str = Query(...), org: str = Query(default="")) -
 @app.get("/api/sources/crtsh")
 async def api_crtsh(domain: str = Query(...), limit: int = Query(default=300, ge=1, le=1000)) -> JSONResponse:
     try:
+        if is_private_target(domain):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import crtsh
         return JSONResponse(await crtsh.subdomains(domain, limit=limit))
     except Exception as exc:
@@ -375,6 +457,8 @@ async def api_crtsh(domain: str = Query(...), limit: int = Query(default=300, ge
 @app.get("/api/sources/favicon")
 async def api_favicon(target: str = Query(...)) -> JSONResponse:
     try:
+        if is_private_target(target):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import favicon
         return JSONResponse(await favicon.fingerprint(target))
     except Exception as exc:
@@ -384,6 +468,8 @@ async def api_favicon(target: str = Query(...)) -> JSONResponse:
 @app.get("/api/sources/tls")
 async def api_tls(host: str = Query(...)) -> JSONResponse:
     try:
+        if is_private_target(host):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import tls_cluster
         return JSONResponse(await tls_cluster.cert_fingerprint(host))
     except Exception as exc:
@@ -395,14 +481,20 @@ async def api_netblock(ip: str = Query(...), limit: int = Query(default=32, ge=1
     try:
         import ipaddress
         import socket
+
         from fingerprint.sources import netblock
         target = ip.strip()
+        if is_private_target(target):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         try:
             ipaddress.ip_address(target)
         except ValueError:
-            # The Data pane feeds this the same field as the other tools, which may
+            # The Data pane feeds this same field as the other tools, which may
             # hold a hostname; resolve it rather than returning a ValueError card.
-            target = await asyncio.to_thread(lambda: socket.gethostbyname(ip.strip()))
+            resolved = await asyncio.to_thread(lambda: socket.gethostbyname(ip.strip()))
+            if is_private_target(resolved):
+                return JSONResponse({"error": "resolved address is private or reserved"}, status_code=400)
+            target = resolved
         return JSONResponse(await netblock.neighbours(target, limit=limit))
     except Exception as exc:
         return _err(exc)
@@ -411,6 +503,8 @@ async def api_netblock(ip: str = Query(...), limit: int = Query(default=32, ge=1
 @app.get("/api/sources/mail")
 async def api_mail(domain: str = Query(...)) -> JSONResponse:
     try:
+        if is_private_target(domain):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import mail_dns
         return JSONResponse(await mail_dns.mail_chain(domain))
     except Exception as exc:
@@ -420,6 +514,8 @@ async def api_mail(domain: str = Query(...)) -> JSONResponse:
 @app.get("/api/sources/patterns")
 async def api_patterns(first: str = Query(...), last: str = Query(...), domain: str = Query(...)) -> JSONResponse:
     try:
+        if is_private_target(domain):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.sources import email_patterns
         return JSONResponse(await email_patterns.propose(first, last, domain))
     except Exception as exc:
@@ -430,8 +526,8 @@ async def api_patterns(first: str = Query(...), last: str = Query(...), domain: 
 async def api_trust(platform: str = Query(...), username: str = Query(...)) -> JSONResponse:
     try:
         import fingerprint.checkers  # noqa: F401  (registers every checker)
-        from fingerprint.registry import get_checker_class
         from fingerprint import scoring
+        from fingerprint.registry import get_checker_class
         checker = get_checker_class(platform)()
         result = await checker.check(username)
         profile = result.profile.to_dict() if result.profile else {}
@@ -586,6 +682,8 @@ async def api_origin(
     budget: float = Query(default=35.0, ge=5.0, le=120.0),
 ) -> JSONResponse:
     try:
+        if is_private_target(domain):
+            return JSONResponse({"error": "private or reserved address not allowed"}, status_code=400)
         from fingerprint.origin import hunt
         return JSONResponse(await hunt(domain, max_hosts=hosts, budget_s=budget))
     except Exception as exc:
@@ -658,8 +756,9 @@ async def api_batch_cancel(job_id: str) -> JSONResponse:
 @app.get("/api/batch/{job_id}/export")
 async def api_batch_export(job_id: str) -> Response:
     from fastapi.responses import PlainTextResponse
+
     from fingerprint import batch
-    path = str(Path("data") / f"batch-{job_id}.csv")
+    path = str(DATA_DIR / f"batch-{job_id}.csv")
     try:
         batch.export_csv(job_id, path)
         body = Path(path).read_text(encoding="utf-8")
@@ -752,13 +851,14 @@ async def api_bundle(
 ) -> Response:
     """Re-run a query server-side and return the reproducible evidence zip."""
     from fastapi.responses import FileResponse
+
     from fingerprint import evidence as evidence_mod
     from fingerprint.report import build_bundle
     from fingerprint.searcher import Searcher
 
     if type not in ALLOWED_QUERY_TYPES:
         return JSONResponse({"error": f"unknown query type {type!r}"}, status_code=422)
-    out = Path("data") / f"bundle-{int(time.time())}.zip"
+    out = DATA_DIR / f"bundle-{int(time.time())}.zip"
     try:
         async with Searcher(query_type=type) as searcher:
             job = await searcher.search_blocking(q)

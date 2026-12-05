@@ -1,6 +1,6 @@
 """Watchlist watcher — sweep, diff, alert.
 
-run_once(timeout=15.0) -> watchlist.run_all() then alerts.notify for every run
+run_once(timeout=DEFAULT_TIMEOUT) -> watchlist.run_all() then alerts.notify for every run
                           that has changes (dedupe lives in alerts.notify).
 main(argv=None) -> int: --once | --interval N [--dry-run]
 """
@@ -19,6 +19,8 @@ except ImportError:  # python fingerprint/watcher.py without PYTHONPATH=.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from fingerprint import alerts, watchlist
 
+from fingerprint.constants import DEFAULT_TIMEOUT
+
 
 async def _shutdown_browser() -> None:
     """Tier 2 checkers launch Chromium; leaving it open makes the interpreter
@@ -31,7 +33,7 @@ async def _shutdown_browser() -> None:
         pass
 
 
-async def run_once(timeout: float = 15.0, dry_run: bool = False) -> dict:
+async def run_once(timeout: float = DEFAULT_TIMEOUT, dry_run: bool = False) -> dict:
     try:
         return await _run_once(timeout=timeout, dry_run=dry_run)
     finally:
@@ -76,7 +78,7 @@ def main(argv=None) -> int:
         parser.error("specify --once or --interval N")
 
     def sweep() -> dict:
-        return asyncio.run(run_once(timeout=15.0, dry_run=args.dry_run))
+        return asyncio.run(run_once(timeout=DEFAULT_TIMEOUT, dry_run=args.dry_run))
 
     if args.once:
         result = sweep()

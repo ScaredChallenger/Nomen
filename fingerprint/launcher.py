@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import customtkinter as ctk
-from customtkinter import CTk, CTkButton, CTkLabel, CTkFrame, CTkCheckBox
+from customtkinter import CTk, CTkButton, CTkCheckBox, CTkFrame, CTkLabel
 from PIL import Image, ImageDraw, ImageTk
 
 # ---------------------------------------------------------------------------
@@ -85,8 +85,8 @@ def _pick_port(start: int = DEFAULT_PORT) -> int:
 
 
 def _is_url_reachable(url: str, timeout: float = 1.5) -> bool:
-    import urllib.request
     import urllib.error
+    import urllib.request
     try:
         req = urllib.request.Request(url, method="GET")
         resp = urllib.request.urlopen(req, timeout=timeout)

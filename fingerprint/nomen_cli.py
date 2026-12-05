@@ -16,8 +16,9 @@ import json
 import sys
 from typing import Any, Sequence
 
-from fingerprint.client import FingerprintClient, new_client
 from fingerprint import evidence as evidence_mod
+from fingerprint.client import FingerprintClient, new_client
+from fingerprint.constants import DEFAULT_TIMEOUT
 from fingerprint.report import build_bundle
 from fingerprint.searcher import Searcher
 
@@ -53,8 +54,8 @@ def _render_table(job: Any) -> str:
 
 
 async def _resolve(args: argparse.Namespace) -> int:
-    client = new_client(timeout=15.0)
-    searcher = Searcher(concurrency=15, timeout=15.0, client=client, query_type=args.type)
+    client = new_client(timeout=DEFAULT_TIMEOUT)
+    searcher = Searcher(concurrency=15, timeout=DEFAULT_TIMEOUT, client=client, query_type=args.type)
     try:
         async with searcher:
             job = await searcher.search_blocking(args.query)
@@ -93,7 +94,9 @@ async def _resolve(args: argparse.Namespace) -> int:
 
 def _watch(args: argparse.Namespace) -> int:
     try:
-        from fingerprint import watchlist  # Lane E; absent until the integrator lands it
+        from fingerprint import (
+            watchlist,  # Lane E; absent until the integrator lands it
+        )
     except Exception as e:
         print(
             f"error: watch backend unavailable (fingerprint.watchlist not importable: {e!r})",
@@ -120,7 +123,7 @@ def _watch(args: argparse.Namespace) -> int:
             if target is None:
                 res = watchlist.add(args.query, "username")
                 target = {"id": res.get("id")}
-            out = asyncio.run(watchlist.run_target(int(target["id"]), timeout=15.0))
+            out = asyncio.run(watchlist.run_target(int(target["id"]), timeout=DEFAULT_TIMEOUT))
             print(json.dumps(out, indent=2, ensure_ascii=False))
             return 0
         return 2

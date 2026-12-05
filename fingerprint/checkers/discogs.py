@@ -4,6 +4,7 @@ from __future__ import annotations
 import httpx
 
 from fingerprint.checkers.base import AbstractBaseChecker, _safe_int
+from fingerprint.constants import DEFAULT_TIMEOUT
 from fingerprint.models import ProfileFields, SearchResult
 
 
@@ -16,7 +17,7 @@ class DiscogsChecker(AbstractBaseChecker):
         # Use the Discogs API endpoint (public, clean JSON, 200/404 signal)
         api_url = f"https://api.discogs.com/users/{identifier}"
         try:
-            async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
+            async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT, follow_redirects=True) as client:
                 resp = await client.get(api_url, headers={"User-Agent": "Fingerprint-Checker"})
         except Exception:
             resp = None  # Network-level failure — treat as miss

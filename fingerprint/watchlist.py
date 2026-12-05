@@ -39,11 +39,11 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from fingerprint.constants import DATA_DIR
 from fingerprint.models import SearchResult
 from fingerprint.searcher import Searcher
 
-ROOT = Path(__file__).resolve().parents[1]
-DB_PATH = ROOT / "data" / "watchlist.db"
+DB_PATH = DATA_DIR / "watchlist.db"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS targets (
@@ -80,6 +80,7 @@ def _connect() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode=WAL")
     conn.row_factory = sqlite3.Row
     return conn
 

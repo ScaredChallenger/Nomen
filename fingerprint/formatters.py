@@ -10,7 +10,6 @@ from typing import Any
 
 from fingerprint.models import SearchJob, SearchResult
 
-
 ENABLE_COLORS = sys.stdout.isatty()
 
 

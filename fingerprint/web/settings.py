@@ -11,7 +11,9 @@ import os
 from pathlib import Path
 from typing import Any
 
-SETTINGS_PATH = Path(__file__).resolve().parents[2] / "data" / "settings.json"
+from fingerprint.constants import DATA_DIR
+
+SETTINGS_PATH = DATA_DIR / "settings.json"
 
 DEFAULTS: dict[str, Any] = {
     "history_enabled": True,

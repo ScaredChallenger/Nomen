@@ -14,7 +14,7 @@ import asyncio
 import re
 from typing import Any
 
-from fingerprint.auth_linkedin import load_linkedin_session, has_linkedin_auth
+from fingerprint.auth_linkedin import has_linkedin_auth, load_linkedin_session
 from fingerprint.checkers.base import AbstractBaseChecker, _first_match_re
 from fingerprint.models import ProfileFields, SearchResult
 from fingerprint.registry import register_checker

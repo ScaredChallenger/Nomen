@@ -9,9 +9,9 @@ from typing import Sequence
 
 from fingerprint import __version__
 from fingerprint.client import FingerprintClient
-from fingerprint.searcher import Searcher
-from fingerprint.formatters import format_terminal, format_json_file
+from fingerprint.formatters import format_json_file, format_terminal
 from fingerprint.registry import PLATFORMS, TIER1_PLATFORM_IDS
+from fingerprint.searcher import Searcher
 
 
 def main(argv: Sequence[str] | None = None) -> int:

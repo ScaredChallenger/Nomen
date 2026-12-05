@@ -9,6 +9,7 @@ from typing import Any
 import httpx
 
 from fingerprint.checkers.base import AbstractBaseChecker
+from fingerprint.client import is_private_target
 from fingerprint.models import ProfileFields, SearchResult
 
 _WHOIS_AVAILABLE = False
@@ -71,10 +72,14 @@ class DomainChecker(AbstractBaseChecker):
 
     async def _check_dns(self, domain: str) -> bool:
         """Check if domain resolves via DNS A/AAAA records."""
+        if is_private_target(domain):
+            return False
         try:
-            await asyncio.to_thread(
+            resolved = await asyncio.to_thread(
                 lambda: socket.gethostbyname(domain)
             )
+            if is_private_target(resolved):
+                return False
             return True
         except socket.gaierror:
             return False
