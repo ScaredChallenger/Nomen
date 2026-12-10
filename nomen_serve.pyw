@@ -4,8 +4,12 @@ Designed to be launched by ``pythonw.exe`` (see ``start-background.bat``) so the
 dashboard runs as a background task with nothing but the browser tab visible.
 
 - Reuses an already-running NOMEN instance instead of starting a second one.
-- Picks the first free port from 8123.
-- Writes ``data/nomen.pid`` so ``stop-background.bat`` can find it.
+- Picks the first free port from ``NOMEN_PORT`` (default 8123), scanning 77
+  ports, and never mistakes a foreign listener (SpiderFoot, a dev server) for
+  its own instance: a port counts as NOMEN only if ``/api/health`` reports
+  ``app="nomen"`` or the root page is the NOMEN dashboard.
+- Writes ``data/nomen.port`` (port + pid) so ``--stop`` targets exactly the
+  process this launcher started and leaves unrelated services alone.
 """
 
 from __future__ import annotations
@@ -40,7 +44,10 @@ try:
         sys.stderr = _log
 except Exception:
     pass
-PORT_RANGE = range(8123, 8141)
+_PORT_START = int(os.environ.get("NOMEN_PORT") or 8123)
+PORT_RANGE = range(_PORT_START, _PORT_START + 77)
+PORT_FILE = ROOT / "data" / "nomen.port"
+PID_FILE = ROOT / "data" / "nomen.pid"
 
 
 def _open(port: int, timeout: float = 0.15) -> bool:
@@ -54,14 +61,29 @@ def _open(port: int, timeout: float = 0.15) -> bool:
 
 
 def _is_nomen(port: int) -> bool:
+    """True only if the listener on ``port`` is NOMEN itself.
+
+    The earlier version returned True on any HTTP error, so any other server on
+    a NOMEN port (SpiderFoot, a dev server) looked like a running instance: the
+    launcher opened the wrong page and ``--stop`` killed a foreign process.
+    """
     if not _open(port):
         return False
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1.5) as r:
-            return json.loads(r.read(64)).get("status") == "ok"
-    except urllib.error.HTTPError:
-        # an older build without /api/health still counts as a live instance
-        return True
+            data = json.loads(r.read(512) or b"{}")
+        if data.get("app") == "nomen":
+            return True
+        if data.get("status") != "ok":
+            return False
+        # status ok without the app tag: older NOMEN build. Fall through to the
+        # page-title check.
+    except Exception:
+        pass
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=1.5) as r:
+            head = r.read(4096).decode("utf-8", "ignore")
+        return "NOMEN" in head.upper() and "identity" in head.lower()
     except Exception:
         return False
 
@@ -75,50 +97,91 @@ def _free(port: int) -> bool:
             return False
 
 
-def _stop() -> int:
-    """--stop: kill whatever is listening on 8123-8140 and clear the pid file."""
-    if os.name == "nt":
-        cmd = (
-            "$ports = 8123..8140; "
-            "$p = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | "
-            "Where-Object { $ports -contains $_.LocalPort } | "
-            "Select-Object -ExpandProperty OwningProcess -Unique; "
-            "if ($p) { $p | ForEach-Object { Stop-Process -Id $_ -Force } ; 'stopped' } else { 'none' }"
-        )
-        try:
-            import subprocess
+def _write_port_file(port: int) -> None:
+    try:
+        PORT_FILE.parent.mkdir(exist_ok=True)
+        PORT_FILE.write_text(f"{port}\n{os.getpid()}\n", encoding="utf-8")
+        PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
+    except Exception:
+        pass
 
-            out = subprocess.run(
-                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd],
-                capture_output=True,
-                text=True,
-                timeout=20,
-            ).stdout.strip()
-        except Exception:
-            out = "failed"
-    else:
-        import signal
+
+def _read_port_file() -> int | None:
+    try:
+        return int(PORT_FILE.read_text(encoding="utf-8").split("\n")[0].strip())
+    except Exception:
+        return None
+
+
+def _owner_pid(port: int) -> int | None:
+    """PID listening on ``port``, or None."""
+    try:
         import subprocess
 
-        out = "none"
-        try:
-            listed = subprocess.run(
-                ["sh", "-c", "ss -ltnp 2>/dev/null | awk '$4 ~ /:(8123|812[4-9]|81[34][0-9])$/ {print $6}'"],
+        if os.name == "nt":
+            cmd = (
+                f"$c = Get-NetTCPConnection -State Listen -LocalPort {port} -ErrorAction SilentlyContinue "
+                "| Select-Object -First 1 -ExpandProperty OwningProcess; if ($c) { $c }"
+            )
+            out = subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd],
+                capture_output=True, text=True, timeout=15,
+            ).stdout.strip()
+        else:
+            raw = subprocess.run(
+                ["sh", "-c", f"ss -ltnp 2>/dev/null | awk '$4 ~ /:{port}$/ {{print $6}}'"],
                 capture_output=True, text=True, timeout=10,
             ).stdout
-            for token in listed.replace("\n", " ").split():
-                pid = token.split("pid=")[-1].split(",")[0]
-                if pid.isdigit():
-                    os.kill(int(pid), signal.SIGTERM)
-                    out = "stopped"
+            out = raw.split("pid=")[-1].split(",")[0].strip() if "pid=" in raw else ""
+        return int(out) if out.isdigit() else None
+    except Exception:
+        return None
+
+
+def _kill(pid: int) -> bool:
+    try:
+        import subprocess
+
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(pid), "/F", "/T"], capture_output=True, timeout=15)
+        else:
+            import signal
+
+            os.kill(pid, signal.SIGTERM)
+        return True
+    except Exception:
+        return False
+
+
+def _stop() -> int:
+    """--stop: stop the NOMEN instance, never a foreign listener.
+
+    Lookup order: the port recorded in ``data/nomen.port``, then every port in
+    range that passes the NOMEN fingerprint. Anything that is not NOMEN is left
+    running, whatever service it is.
+    """
+    candidates: list[int] = []
+    recorded = _read_port_file()
+    if recorded:
+        candidates.append(recorded)
+    candidates += [p for p in PORT_RANGE if p not in candidates]
+
+    stopped: list[str] = []
+    for port in candidates:
+        if not _is_nomen(port):
+            continue
+        pid = _owner_pid(port)
+        if pid and pid != os.getpid() and _kill(pid):
+            stopped.append(f"port {port} (pid {pid})")
+            break
+
+    for f in (PORT_FILE, PID_FILE):
+        try:
+            f.unlink(missing_ok=True)
         except Exception:
             pass
 
-    try:
-        (ROOT / "data" / "nomen.pid").unlink(missing_ok=True)
-    except Exception:
-        pass
-    print(f"NOMEN stop: {out}")
+    print("NOMEN stop: stopped " + ", ".join(stopped) if stopped else "NOMEN stop: nothing running")
     return 0
 
 
@@ -128,8 +191,9 @@ def main() -> int:
     if "--help" in sys.argv or "-h" in sys.argv:
         print("NOMEN — identity dashboard\n")
         print("  Nomen.exe            start the dashboard and open the browser")
-        print("  Nomen.exe --stop     stop a running instance")
-        print("  --port N             bind a specific port (default: first free from 8123)")
+        print("  Nomen.exe --stop     stop the NOMEN instance")
+        print(f"  --port N             bind a specific port (default: first free from {_PORT_START})")
+        print("  NOMEN_PORT=N         change the starting port (environment variable)")
         return 0
     # A second copy should not fight for a port: open the existing instance.
     for port in PORT_RANGE:
@@ -147,7 +211,10 @@ def main() -> int:
         (p for p in PORT_RANGE if _free(p)), None
     )
     if port is None:
+        print(f"NOMEN: no free port in {PORT_RANGE.start}-{PORT_RANGE.stop - 1}")
         return 1
+    if requested and port != requested:
+        print(f"NOMEN: port {requested} is taken, using {port}", flush=True)
 
     def serve() -> None:
         # pythonw has no stderr, so a crash here would be invisible: log it.
@@ -181,6 +248,7 @@ def main() -> int:
             except Exception:
                 pass
 
+    _write_port_file(port)
     threading.Thread(target=serve, daemon=True).start()
     # One-file builds unpack for ~20 s on first start; wait up to 45 s before
     # opening the browser so the user never lands on a connection-refused page.
@@ -188,12 +256,6 @@ def main() -> int:
         if _is_nomen(port):
             break
         time.sleep(0.1)
-
-    try:
-        (ROOT / "data").mkdir(exist_ok=True)
-        (ROOT / "data" / "nomen.pid").write_text(str(os.getpid()), encoding="utf-8")
-    except Exception:
-        pass
 
     webbrowser.open(f"http://127.0.0.1:{port}")
     while True:

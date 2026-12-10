@@ -119,7 +119,10 @@ class EgressManager:
         return conn
 
     def _init_db(self) -> None:
-        with self._connect() as conn:
+        # sqlite3's ``with conn`` commits but does NOT close: the connection
+        # leaked here kept the db file locked on Windows (test_sqlite_wal).
+        conn = self._connect()
+        try:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS burns (
@@ -138,6 +141,8 @@ class EgressManager:
                 "ON burns(identity, target, cleared, expires_at)"
             )
             conn.commit()
+        finally:
+            conn.close()
 
     def status(self) -> dict[str, Any]:
         now = _now()

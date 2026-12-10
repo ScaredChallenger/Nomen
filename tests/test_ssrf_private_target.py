@@ -4,6 +4,12 @@ Run: .venv/bin/python -m pytest tests/test_ssrf_private_target.py -v
      .venv/bin/python tests/test_ssrf_private_target.py
 """
 
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
 from fingerprint.client import is_private_target
 
 

@@ -17,6 +17,7 @@ import time
 from collections.abc import AsyncIterator
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import uvicorn
 from fastapi import Body, FastAPI, HTTPException, Query, Request
@@ -25,6 +26,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sse_starlette.sse import EventSourceResponse
 from starlette.middleware.base import BaseHTTPMiddleware
+
+__version__ = "0.2.1"
 
 from fingerprint.constants import DATA_DIR, ROOT_DIR, STATIC_DIR, TEMPLATES_DIR
 
@@ -60,7 +63,21 @@ app = FastAPI(
 # localhost app — Origin must match the bound host/port; absent Origin is
 # allowed so CLI/curl/programmatic clients keep working. Read-only methods
 # (GET/HEAD/OPTIONS) are not checked.
-_ALLOWED_ORIGINS = {"http://127.0.0.1:8123", "http://localhost:8123"}
+_ALLOWED_ORIGIN_HOSTS = {"127.0.0.1", "localhost", "::1", "[::1]"}
+
+
+def _origin_ok(origin: str) -> bool:
+    """Accept any loopback origin, on whatever port the server actually bound.
+
+    Hardcoding 8123 meant every POST from the UI was 403'd as soon as the
+    launcher picked another port (8124, 8125 ...). Loopback-only is the security
+    property that matters here, not the port number.
+    """
+    try:
+        parts = urlsplit(origin)
+    except ValueError:
+        return False
+    return parts.scheme in {"http", "https"} and (parts.hostname or "") in _ALLOWED_ORIGIN_HOSTS
 
 
 def _is_state_changing(method: str) -> bool:
@@ -72,7 +89,7 @@ class _CsrfMiddleware(BaseHTTPMiddleware):
         if not _is_state_changing(request.method):
             return await call_next(request)
         origin = request.headers.get("origin")
-        if origin is not None and origin not in _ALLOWED_ORIGINS:
+        if origin is not None and not _origin_ok(origin):
             return JSONResponse({"error": "forbidden"}, status_code=403)
         return await call_next(request)
 
@@ -671,8 +688,12 @@ async def api_watchlist_history(target_id: int, limit: int = Query(default=20, g
 
 @app.get("/api/health")
 async def api_health() -> JSONResponse:
-    """Liveness probe used by the background launcher and by monitors."""
-    return JSONResponse({"status": "ok"})
+    """Liveness probe used by the launcher and by monitors.
+
+    ``app`` identifies the service: the launcher refuses to treat a foreign
+    listener on a NOMEN port (SpiderFoot, dev servers) as its own instance.
+    """
+    return JSONResponse({"status": "ok", "app": "nomen", "version": __version__})
 
 
 @app.get("/api/origin")

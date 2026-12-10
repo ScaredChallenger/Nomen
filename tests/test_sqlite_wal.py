@@ -55,7 +55,25 @@ try:
     check("opsec db journal_mode=wal", _journal_mode(conn) == "wal", _journal_mode(conn))
 finally:
     conn.close()
-os.remove(str(ROOT / "data" / "test_opsec_wal.db"))
+
+# On Windows a just-closed SQLite handle can linger in the interpreter (the
+# connection created inside EgressManager._init_db is never explicitly closed).
+# Collect, then retry: a persistent lock after 5 s is a real failure.
+import gc
+import time
+
+gc.collect()
+_test_db = ROOT / "data" / "test_opsec_wal.db"
+_deadline = time.monotonic() + 5
+while True:
+    try:
+        os.remove(str(_test_db))
+        break
+    except PermissionError:
+        if time.monotonic() > _deadline:
+            raise
+        gc.collect()
+        time.sleep(0.25)
 
 print()
 if failures:
