@@ -28,6 +28,15 @@ Useful options
   Nomen.exe --stop          stop the running instance
   Nomen.exe --port 9000     force a specific port (default: first free from 8123)
 
+Port conflicts (v0.2.1)
+----------------------
+If another program already uses 8123 (SpiderFoot, a dev server, anything else),
+Nomen picks the next free port automatically, up to 77 ports, and opens the
+browser on that port. The chosen port is written to data/nomen.port.
+Nomen only treats a listener as its own when it answers as NOMEN, so it will
+not open the wrong program's page, and --stop never kills an unrelated service.
+Set NOMEN_PORT to change the starting port.
+
 Notes
 -----
 - Windows SmartScreen may warn on first launch because the executable is not
